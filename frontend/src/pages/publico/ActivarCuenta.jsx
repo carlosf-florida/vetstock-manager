@@ -1,3 +1,4 @@
+import { PawPrint } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api.js'
@@ -42,7 +43,7 @@ export default function ActivarCuenta() {
     <div className="publico">
       <header className="pub-cabecera">
         <div className="pub-ancho pub-cabecera-interior">
-          <Link to="/" className="pub-marca"><span aria-hidden="true">🐾</span> VetStock Manager</Link>
+          <Link to="/" className="pub-marca"><span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock Manager</Link>
         </div>
       </header>
       <main className="pub-seccion">

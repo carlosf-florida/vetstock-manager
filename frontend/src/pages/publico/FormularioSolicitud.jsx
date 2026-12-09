@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Check, CircleCheck, Copy, FileImage, ImageUp, RefreshCw, Trash2 } from 'lucide-react'
 import { api } from '../../api.js'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -15,10 +16,10 @@ const CLINICA = [
   { nombre: 'clinicaNombre', etiqueta: 'Nombre de la clínica', obligatorio: true, max: 100, autoComplete: 'organization' },
   { nombre: 'razonSocial', etiqueta: 'Razón social', max: 120, ayuda: 'Si es distinta del nombre.' },
   { nombre: 'identificadorFiscal', etiqueta: 'Identificador fiscal', max: 20, ayuda: 'Si corresponde en tu país.' },
-  { nombre: 'email', etiqueta: 'Email de la clínica', obligatorio: true, max: 120, tipo: 'email', formato: EMAIL, autoComplete: 'email' },
-  { nombre: 'telefono', etiqueta: 'Teléfono', obligatorio: true, max: 20, tipo: 'tel', formato: TELEFONO, autoComplete: 'tel' },
+  { nombre: 'email', etiqueta: 'Email de la clínica', obligatorio: true, max: 120, tipo: 'email', formato: EMAIL, mensaje: 'Escribe un email completo, por ejemplo recepcion@clinica.es.', autoComplete: 'email' },
+  { nombre: 'telefono', etiqueta: 'Teléfono', obligatorio: true, max: 20, tipo: 'tel', formato: TELEFONO, mensaje: 'Usa de 6 a 20 caracteres: números, espacios, +, paréntesis o guiones.', autoComplete: 'tel' },
   { nombre: 'direccion', etiqueta: 'Dirección', obligatorio: true, max: 70, autoComplete: 'street-address' },
-  { nombre: 'codigoPostal', etiqueta: 'Código postal', obligatorio: true, max: 10, formato: CODIGO_POSTAL, autoComplete: 'postal-code' },
+  { nombre: 'codigoPostal', etiqueta: 'Código postal', obligatorio: true, max: 10, formato: CODIGO_POSTAL, mensaje: 'Escribe de 3 a 10 letras o números.', autoComplete: 'postal-code' },
   { nombre: 'localidad', etiqueta: 'Localidad', obligatorio: true, max: 30, autoComplete: 'address-level2' },
   { nombre: 'provincia', etiqueta: 'Provincia o región', obligatorio: true, max: 30, autoComplete: 'address-level1' },
   { nombre: 'pais', etiqueta: 'País', obligatorio: true, max: 40, autoComplete: 'country-name' },
@@ -27,8 +28,8 @@ const VETERINARIO = [
   { nombre: 'vetNombre', etiqueta: 'Nombre y apellidos', obligatorio: true, max: 100, autoComplete: 'name' },
   { nombre: 'vetColegiado', etiqueta: 'Número de colegiado', obligatorio: true, max: 20 },
   { nombre: 'vetColegio', etiqueta: 'Colegio o provincia', obligatorio: true, max: 60 },
-  { nombre: 'vetEmail', etiqueta: 'Email profesional', obligatorio: true, max: 120, tipo: 'email', formato: EMAIL },
-  { nombre: 'vetTelefono', etiqueta: 'Teléfono', max: 20, tipo: 'tel', formato: TELEFONO },
+  { nombre: 'vetEmail', etiqueta: 'Email profesional', obligatorio: true, max: 120, tipo: 'email', formato: EMAIL, mensaje: 'Escribe un email completo, por ejemplo recepcion@clinica.es.' },
+  { nombre: 'vetTelefono', etiqueta: 'Teléfono', max: 20, tipo: 'tel', formato: TELEFONO, mensaje: 'Usa de 6 a 20 caracteres: números, espacios, +, paréntesis o guiones.' },
 ]
 const PASOS = [
   { titulo: 'Clínica', encabezado: 'Datos de la clínica' },
@@ -42,7 +43,7 @@ function validarCampos(campos, datos) {
   for (const c of campos) {
     const valor = (datos[c.nombre] || '').trim()
     if (c.obligatorio && !valor) errores[c.nombre] = 'Este campo es obligatorio.'
-    else if (valor && c.formato && !c.formato.test(valor)) errores[c.nombre] = 'El formato no es válido.'
+    else if (valor && c.formato && !c.formato.test(valor)) errores[c.nombre] = c.mensaje || 'El formato no es válido.'
   }
   return errores
 }
@@ -51,7 +52,7 @@ function formatoTamano(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-function Campo({ campo, valor, error, onChange }) {
+function Campo({ campo, valor, error, onChange, onBlur }) {
   const id = `solicitud-${campo.nombre}`
   const idAyuda = `${id}-ayuda`
   return (
@@ -59,7 +60,7 @@ function Campo({ campo, valor, error, onChange }) {
       <span>{campo.etiqueta}{campo.obligatorio ? <abbr title="obligatorio"> *</abbr> : <em className="pub-opcional"> (opcional)</em>}</span>
       <input
         id={id} name={campo.nombre} className="input" type={campo.tipo || 'text'} maxLength={campo.max}
-        autoComplete={campo.autoComplete || 'off'} value={valor} onChange={onChange}
+        autoComplete={campo.autoComplete || 'off'} value={valor} onChange={onChange} onBlur={onBlur}
         aria-required={campo.obligatorio ? 'true' : undefined} aria-invalid={error ? 'true' : undefined}
         aria-describedby={error || campo.ayuda ? idAyuda : undefined}
       />
@@ -80,7 +81,7 @@ function IndicadorPasos({ paso, visitado, onIr }) {
           const textoEstado = { actual: 'paso actual', completado: 'completado', pendiente: 'pendiente' }[estado]
           const contenido = (
             <>
-              <span className="pasos-circulo" aria-hidden="true">{estado === 'completado' ? '✓' : numero}</span>
+              <span className="pasos-circulo" aria-hidden="true">{estado === 'completado' ? <Check size={16} strokeWidth={3} /> : numero}</span>
               <span className="pasos-texto">{p.titulo}</span>
               <span className="solo-lector"> ({textoEstado})</span>
             </>
@@ -101,37 +102,56 @@ function IndicadorPasos({ paso, visitado, onIr }) {
 
 function Documento({ documento, error, onElegir, onRetirar }) {
   const entrada = useRef(null)
+  const [encima, setEncima] = useState(false)
+  const abrir = () => entrada.current?.click()
+
+  function soltar(e) {
+    e.preventDefault()
+    setEncima(false)
+    onElegir(e.dataTransfer.files?.[0])
+  }
+
   return (
     <fieldset className="pub-documento">
       <legend>Documento que acredita la responsabilidad del veterinario <abbr title="obligatorio">*</abbr></legend>
       <p id="documento-ayuda">
-        Adjunta una imagen legible de un documento que identifique a la clínica y al veterinario y acredite su relación
-        como responsable. El equipo revisará la documentación antes de aprobar el alta.
+        Una imagen legible de un documento que identifique a la clínica y al veterinario y acredite su relación
+        como responsable. Lo revisa una persona antes de aprobar el alta.
       </p>
-      <ul className="pub-aclaraciones texto-suave">
-        <li>No es una fotografía del veterinario ni la firma de un pedido.</li>
-        <li>No es una comprobación automática de la colegiación: lo revisa una persona.</li>
-        <li>No envíes el DNI ni documentos que no sirvan para esta finalidad.</li>
-        <li>Formatos JPG o PNG, hasta {MAX_MB} MB. Si recargas la página, tendrás que volver a adjuntarla.</li>
-      </ul>
       <input ref={entrada} id="solicitud-documento" name="documento" type="file" accept="image/jpeg,image/png"
         className="pub-archivo-oculto" aria-describedby="documento-ayuda" aria-invalid={error ? 'true' : undefined}
-        onChange={(e) => { onElegir(e.target.files?.[0]); e.target.value = '' }} />
+        tabIndex="-1" onChange={(e) => { onElegir(e.target.files?.[0]); e.target.value = '' }} />
       {documento ? (
         <div className="pub-documento-elegido">
-          <img src={documento.url} alt={`Vista previa de ${documento.archivo.name}`} className="pub-documento-vista" />
-          <div>
-            <p className="pub-documento-nombre"><strong>{documento.archivo.name}</strong> · {formatoTamano(documento.archivo.size)}</p>
+          <a href={documento.url} target="_blank" rel="noreferrer" className="pub-documento-marco" title="Abrir la imagen a tamaño completo">
+            <img src={documento.url} alt={`Vista previa de ${documento.archivo.name}`} className="pub-documento-vista" />
+          </a>
+          <div className="pub-documento-datos">
+            <p className="pub-documento-nombre"><FileImage size={16} aria-hidden="true" /> <strong>{documento.archivo.name}</strong></p>
+            <p className="texto-suave">{formatoTamano(documento.archivo.size)}, {documento.ancho} × {documento.alto} px</p>
+            <p className="pub-documento-ok"><CircleCheck size={16} aria-hidden="true" /> Formato y tamaño correctos. El servidor lo vuelve a comprobar al enviar.</p>
             <p className="pub-acciones-documento">
-              <button type="button" className="btn btn-secundario" onClick={() => entrada.current?.click()}>Sustituir imagen</button>
-              <button type="button" className="btn btn-secundario" onClick={onRetirar}>Retirar</button>
+              <button type="button" className="btn btn-secundario btn-mini" onClick={abrir}><RefreshCw size={14} aria-hidden="true" /> Sustituir</button>
+              <button type="button" className="btn btn-peligro btn-mini" onClick={onRetirar}><Trash2 size={14} aria-hidden="true" /> Retirar</button>
             </p>
           </div>
         </div>
       ) : (
-        <button type="button" className="btn btn-secundario" onClick={() => entrada.current?.click()}>Elegir imagen…</button>
+        <button type="button" className={'pub-zona-soltar' + (encima ? ' encima' : '') + (error ? ' con-error' : '')} onClick={abrir}
+          onDragOver={(e) => { e.preventDefault(); setEncima(true) }} onDragLeave={() => setEncima(false)} onDrop={soltar}
+          aria-describedby="documento-ayuda documento-normas">
+          <ImageUp size={30} aria-hidden="true" />
+          <span className="pub-zona-titulo">{encima ? 'Suelta la imagen aquí' : 'Arrastra la imagen aquí o pulsa para elegirla'}</span>
+          <span className="texto-suave">JPG o PNG, hasta {MAX_MB} MB y al menos {MIN_LADO_PX} px por lado</span>
+        </button>
       )}
       {error && <p className="error-campo" role="alert">{error}</p>}
+      <ul id="documento-normas" className="pub-aclaraciones texto-suave">
+        <li>No es una fotografía del veterinario ni la firma de un pedido.</li>
+        <li>No es una comprobación automática de la colegiación: lo revisa una persona.</li>
+        <li>No envíes el DNI ni documentos que no sirvan para esta finalidad.</li>
+        <li>Si recargas la página, tendrás que volver a adjuntarla.</li>
+      </ul>
     </fieldset>
   )
 }
@@ -170,21 +190,35 @@ export default function FormularioSolicitud() {
   const formulario = useRef(null)
   const encabezado = useRef(null)
   const enCurso = useRef(false) // el estado tarda un render: esto frena también el doble clic inmediato
-  const primerRender = useRef(true)
+  const pasoAnterior = useRef(1)
 
   // La vista previa usa una URL temporal del navegador: se libera al cambiar de imagen o salir
   useEffect(() => () => { if (documento) URL.revokeObjectURL(documento.url) }, [documento])
 
   // Al cambiar de paso, el foco va a su título (útil con teclado y lector de pantalla)
+  // (se compara con el paso anterior: en desarrollo React ejecuta los efectos dos veces al montar)
   useEffect(() => {
-    if (primerRender.current) { primerRender.current = false; return }
+    if (pasoAnterior.current === paso) return
+    pasoAnterior.current = paso
     encabezado.current?.focus()
   }, [paso])
+
+  function errorDe(nombre, valor) {
+    const campo = [...CLINICA, ...VETERINARIO].find((c) => c.nombre === nombre)
+    return campo ? validarCampos([campo], { [nombre]: valor })[nombre] : undefined
+  }
 
   function cambiar(e) {
     const { name, value } = e.target
     setDatos((d) => ({ ...d, [name]: value }))
-    setErrores((actuales) => ({ ...actuales, [name]: undefined }))
+    // Si el campo ya mostraba un error, se revisa mientras se escribe para quitarlo en cuanto esté bien
+    setErrores((actuales) => (actuales[name] ? { ...actuales, [name]: errorDe(name, value) } : actuales))
+  }
+
+  function alSalir(e) {
+    const { name, value } = e.target
+    if (value.trim() === '') return   // no se riñe por un campo vacío hasta pulsar «Siguiente»
+    setErrores((actuales) => ({ ...actuales, [name]: errorDe(name, value) }))
   }
 
   function elegirArchivo(archivo) {
@@ -207,7 +241,7 @@ export default function FormularioSolicitud() {
         return
       }
       setErrorDocumento(null)
-      setDocumento({ archivo, url })
+      setDocumento({ archivo, url, ancho: imagen.naturalWidth, alto: imagen.naturalHeight })
     }
     imagen.onerror = () => {
       URL.revokeObjectURL(url)
@@ -284,16 +318,7 @@ export default function FormularioSolicitud() {
     }
   }
 
-  if (referencia) {
-    return (
-      <div className="caja-ok" role="status">
-        <h3>Solicitud recibida</h3>
-        <p>Referencia: <strong>{referencia}</strong>. Guárdala para cualquier consulta.</p>
-        <p>La solicitud y el documento quedan pendientes de revisión por una persona de la distribuidora. Enviarla no da de
-          alta la clínica ni activa ninguna cuenta. Si se aprueba, recibirás las instrucciones para activar el acceso.</p>
-      </div>
-    )
-  }
+  if (referencia) return <Confirmacion referencia={referencia} />
 
   return (
     <form ref={formulario} onSubmit={alEnviar} noValidate className="pub-formulario">
@@ -305,7 +330,7 @@ export default function FormularioSolicitud() {
           <legend className="solo-lector">Datos de la clínica</legend>
           <p className="texto-suave">Los campos marcados con * son obligatorios. No pedimos contraseñas.</p>
           <div className="pub-campos">
-            {CLINICA.map((c) => <Campo key={c.nombre} campo={c} valor={datos[c.nombre] || ''} error={errores[c.nombre]} onChange={cambiar} />)}
+            {CLINICA.map((c) => <Campo key={c.nombre} campo={c} valor={datos[c.nombre] || ''} error={errores[c.nombre]} onChange={cambiar} onBlur={alSalir} />)}
           </div>
         </fieldset>
       )}
@@ -315,7 +340,7 @@ export default function FormularioSolicitud() {
           <fieldset>
             <legend>Veterinario responsable</legend>
             <div className="pub-campos">
-              {VETERINARIO.map((c) => <Campo key={c.nombre} campo={c} valor={datos[c.nombre] || ''} error={errores[c.nombre]} onChange={cambiar} />)}
+              {VETERINARIO.map((c) => <Campo key={c.nombre} campo={c} valor={datos[c.nombre] || ''} error={errores[c.nombre]} onChange={cambiar} onBlur={alSalir} />)}
             </div>
           </fieldset>
           <Documento documento={documento} error={errorDocumento} onElegir={elegirArchivo}
@@ -335,7 +360,7 @@ export default function FormularioSolicitud() {
             {documento && (
               <div className="pub-documento-elegido">
                 <img src={documento.url} alt={`Vista previa de ${documento.archivo.name}`} className="pub-documento-vista" />
-                <p className="pub-documento-nombre"><strong>{documento.archivo.name}</strong> · {formatoTamano(documento.archivo.size)}</p>
+                <p className="pub-documento-nombre"><FileImage size={16} aria-hidden="true" /> <strong>{documento.archivo.name}</strong> <span className="texto-suave">({formatoTamano(documento.archivo.size)})</span></p>
               </div>
             )}
           </section>
@@ -369,5 +394,38 @@ export default function FormularioSolicitud() {
           : <button type="submit" className="btn btn-primario btn-grande" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar solicitud'}</button>}
       </div>
     </form>
+  )
+}
+
+function Confirmacion({ referencia }) {
+  const [copiada, setCopiada] = useState(false)
+  const titulo = useRef(null)
+  useEffect(() => { titulo.current?.focus() }, [])
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(referencia)
+      setCopiada(true)
+    } catch { /* sin portapapeles: la referencia sigue a la vista */ }
+  }
+
+  return (
+    <div className="pub-confirmacion" role="status">
+      <span className="pub-confirmacion-icono" aria-hidden="true"><CircleCheck size={30} /></span>
+      <h3 ref={titulo} tabIndex="-1">Solicitud recibida</h3>
+      <p>Guarda esta referencia para cualquier consulta:</p>
+      <p className="pub-referencia">
+        <strong>{referencia}</strong>
+        <button type="button" className="btn btn-secundario btn-mini" onClick={copiar}>
+          {copiada ? <><Check size={14} aria-hidden="true" /> Copiada</> : <><Copy size={14} aria-hidden="true" /> Copiar</>}
+        </button>
+      </p>
+      <ol className="pub-siguientes">
+        <li className="hecho"><strong>Enviada.</strong> Datos y documento guardados.</li>
+        <li><strong>Revisión.</strong> Una persona de la distribuidora comprueba el documento y los datos.</li>
+        <li><strong>Activación.</strong> Si se aprueba, el veterinario responsable recibe un enlace de un solo uso para elegir su contraseña.</li>
+      </ol>
+      <p className="texto-suave">Enviar la solicitud no da de alta la clínica ni activa ninguna cuenta.</p>
+    </div>
   )
 }

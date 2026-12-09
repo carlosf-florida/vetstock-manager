@@ -1,3 +1,4 @@
+import { PawPrint, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
@@ -41,7 +42,7 @@ export default function Login() {
     <div className="login-fondo">
       <div className="login-contenedor">
       <section className="login-presentacion" aria-labelledby="titulo-presentacion">
-        <p className="login-marca"><span aria-hidden="true">🐾</span> VetStock Manager</p>
+        <p className="login-marca"><span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock Manager</p>
         <h2 id="titulo-presentacion">Pedidos de productos veterinarios para tu clínica</h2>
         <ul className="login-pasos">
           <li><strong>Pide</strong> desde el catálogo, con el stock disponible a la vista.</li>
@@ -52,7 +53,7 @@ export default function Login() {
         <p className="login-aviso">Proyecto académico: datos ficticios y pasarela de pago de demostración, sin cobros reales.</p>
       </section>
       <form className="login-tarjeta" onSubmit={enviar} noValidate>
-        <h1 className="login-titulo"><span aria-hidden="true">🐾</span> VetStock Manager</h1>
+        <h1 className="login-titulo"><span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock Manager</h1>
         <p className="login-subtitulo">Distribuidora de productos veterinarios · Acceso al portal</p>
 
         {sesionCaducada && !error && (
@@ -61,7 +62,7 @@ export default function Login() {
 
         {error && (
           <div className="caja-error" role="alert">
-            <span aria-hidden="true">⚠️</span>
+            <TriangleAlert size={18} aria-hidden="true" className="icono" />
             <div className="caja-error-texto">{error}</div>
           </div>
         )}

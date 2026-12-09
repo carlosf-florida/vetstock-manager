@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api.js'
 import { ErrorBox } from '../Spinner.jsx'
 import LineasPedido from './LineasPedido.jsx'
@@ -14,6 +14,8 @@ const TAM_MAX_IMAGEN = 5 * 1024 * 1024 // 5 MB
 export default function FirmaSeccion({ pedido, onFirmado, onRechazado }) {
   const canvasRef = useRef(null)
   const dibujando = useRef(false)
+  const ultimo = useRef(null)
+  const [hayTrazo, setHayTrazo] = useState(false)
   const [metodo, setMetodo] = useState('DIBUJO')
   const [archivo, setArchivo] = useState(null)
   const [numeroColegiado, setNumeroColegiado] = useState('')
@@ -22,44 +24,100 @@ export default function FirmaSeccion({ pedido, onFirmado, onRechazado }) {
   const [error, setError] = useState(null)
   const [firmando, setFirmando] = useState(false)
 
+  // El lienzo se dimensiona a su tamaño real en pantalla multiplicado por la densidad de
+  // píxeles (pantallas retina y móviles): así el trazo sale nítido y no pixelado.
+  useEffect(() => {
+    if (metodo !== 'DIBUJO') return undefined
+    const canvas = canvasRef.current
+    if (!canvas) return undefined
+    function ajustar() {
+      const rect = canvas.getBoundingClientRect()
+      const escala = window.devicePixelRatio || 1
+      const ancho = Math.round(rect.width * escala)
+      const alto = Math.round(rect.height * escala)
+      if (canvas.width === ancho && canvas.height === alto) return
+      canvas.width = ancho
+      canvas.height = alto
+      setHayTrazo(false) // cambiar el tamaño borra el lienzo
+    }
+    ajustar()
+    const observador = new ResizeObserver(ajustar)
+    observador.observe(canvas)
+    return () => observador.disconnect()
+  }, [metodo])
+
   function posicion(evento) {
     const canvas = canvasRef.current
     const rect = canvas.getBoundingClientRect()
     return {
       x: ((evento.clientX - rect.left) / rect.width) * canvas.width,
       y: ((evento.clientY - rect.top) / rect.height) * canvas.height,
+      // Con lápiz la presión cambia el grosor; con ratón o dedo vale 0.5
+      grosor: (window.devicePixelRatio || 1) * (1.6 + 2.4 * (evento.pressure || 0.5)),
     }
   }
 
   function empezarTrazo(e) {
+    if (e.button !== undefined && e.button > 0) return
     e.preventDefault()
-    const ctx = canvasRef.current.getContext('2d')
-    const p = posicion(e)
+    canvasRef.current.setPointerCapture?.(e.pointerId)
     dibujando.current = true
+    ultimo.current = posicion(e)
+    // Un toque sin mover también deja un punto
+    const ctx = canvasRef.current.getContext('2d')
+    ctx.fillStyle = '#0f3a5f'
     ctx.beginPath()
-    ctx.moveTo(p.x, p.y)
+    ctx.arc(ultimo.current.x, ultimo.current.y, ultimo.current.grosor / 2, 0, Math.PI * 2)
+    ctx.fill()
+    setHayTrazo(true)
   }
 
   function trazar(e) {
     if (!dibujando.current) return
     e.preventDefault()
     const ctx = canvasRef.current.getContext('2d')
-    const p = posicion(e)
-    ctx.lineWidth = 2.5
     ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
     ctx.strokeStyle = '#0f3a5f'
-    ctx.lineTo(p.x, p.y)
-    ctx.stroke()
+    // Se recogen también los puntos intermedios que el navegador agrupa en un solo evento
+    const eventos = e.nativeEvent.getCoalescedEvents?.() || [e.nativeEvent]
+    for (const ev of eventos) {
+      const p = posicion(ev)
+      const previo = ultimo.current
+      // Curva por el punto medio: el trazo sale suave, sin esquinas
+      const medio = { x: (previo.x + p.x) / 2, y: (previo.y + p.y) / 2 }
+      ctx.lineWidth = (previo.grosor + p.grosor) / 2
+      ctx.beginPath()
+      ctx.moveTo(previo.medioX ?? previo.x, previo.medioY ?? previo.y)
+      ctx.quadraticCurveTo(previo.x, previo.y, medio.x, medio.y)
+      ctx.stroke()
+      ultimo.current = { ...p, medioX: medio.x, medioY: medio.y }
+    }
   }
 
-  function acabarTrazo() {
+  function acabarTrazo(e) {
+    // La curva por puntos medios deja sin pintar el último tramo: se cierra hasta donde se soltó
+    const previo = ultimo.current
+    if (dibujando.current && previo && e?.type === 'pointerup') {
+      const p = posicion(e.nativeEvent)
+      const ctx = canvasRef.current.getContext('2d')
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#0f3a5f'
+      ctx.lineWidth = previo.grosor
+      ctx.beginPath()
+      ctx.moveTo(previo.medioX ?? previo.x, previo.medioY ?? previo.y)
+      ctx.quadraticCurveTo(previo.x, previo.y, p.x, p.y)
+      ctx.stroke()
+    }
     dibujando.current = false
+    ultimo.current = null
   }
 
   function limpiar() {
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     ctx.clearRect(0, 0, canvas.width, canvas.height)
+    setHayTrazo(false)
   }
 
   function elegirImagen(e) {
@@ -99,7 +157,7 @@ export default function FirmaSeccion({ pedido, onFirmado, onRechazado }) {
     let nombreArchivo = null
     if (metodo === 'DIBUJO') {
       const canvas = canvasRef.current
-      if (canvasVacio(canvas)) {
+      if (!hayTrazo || canvasVacio(canvas)) {
         setError('Dibuja tu firma en el recuadro antes de firmar (o cambia a «Subir imagen»).')
         return
       }
@@ -189,17 +247,16 @@ export default function FirmaSeccion({ pedido, onFirmado, onRechazado }) {
         <div>
           <canvas
             ref={canvasRef}
-            width={800}
-            height={300}
             className="firma-canvas"
             aria-label="Recuadro para dibujar la firma"
             onPointerDown={empezarTrazo}
             onPointerMove={trazar}
             onPointerUp={acabarTrazo}
-            onPointerLeave={acabarTrazo}
+            onPointerCancel={acabarTrazo}
           />
           <div className="acciones-fila">
-            <button type="button" className="btn btn-secundario btn-mini" onClick={limpiar}>Limpiar firma</button>
+            <button type="button" className="btn btn-secundario btn-mini" onClick={limpiar} disabled={!hayTrazo}>Borrar y repetir</button>
+            <span className="texto-suave">{hayTrazo ? 'Firma dibujada. Revisa que se lea bien antes de firmar.' : 'Firma con el ratón, el dedo o un lápiz digital.'}</span>
           </div>
         </div>
       ) : (

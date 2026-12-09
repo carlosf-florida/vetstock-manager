@@ -11,6 +11,12 @@ import { dinero } from './format.js'
 const PREFIJO = 'vetstock_carrito_'
 const CLAVE_ANTIGUA = 'vetstock_carrito' // versión anterior: un único carrito para todo el navegador
 export const EVENTO_CARRITO = 'vetstock-carrito'
+export const EVENTO_ABRIR_CARRITO = 'vetstock-abrir-carrito'
+
+/** Abre el carrito lateral desde cualquier pantalla (catálogo, avisos, repetir pedido). */
+export function abrirCarrito() {
+  window.dispatchEvent(new Event(EVENTO_ABRIR_CARRITO))
+}
 
 let usuarioActual = null
 

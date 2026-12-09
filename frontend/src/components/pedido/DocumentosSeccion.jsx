@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, descargarArchivo } from '../../api.js'
 import { fecha } from '../../format.js'
 import { ErrorBox, SinDatos, Spinner } from '../Spinner.jsx'
+import { CircleCheck } from 'lucide-react'
 
 const TIPOS_DOC = ['PEDIDO', 'FACTURA', 'ALBARAN']
 
@@ -79,7 +80,7 @@ export default function DocumentosSeccion({ pedidoId, puedeSubir = false, contra
   return (
     <div>
       <ErrorBox mensaje={error} onReintentar={cargar} />
-      {ok && <div className="caja-ok"><span aria-hidden="true">✔️</span> {ok}</div>}
+      {ok && <div className="caja-ok"><CircleCheck size={18} aria-hidden="true" /> {ok}</div>}
 
       {cargando ? (
         <Spinner texto="Cargando documentos…" />

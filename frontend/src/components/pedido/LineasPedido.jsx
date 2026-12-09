@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api.js'
 import { dinero } from '../../format.js'
 import { ErrorBox, SinDatos } from '../Spinner.jsx'
+import { CircleCheck } from 'lucide-react'
 
 /**
  * Líneas del pedido. Si `editable` (pedido en BORRADOR y usuario con permiso),
@@ -53,7 +54,7 @@ export default function LineasPedido({ pedido, editable, onGuardado }) {
   return (
     <div>
       <ErrorBox mensaje={error} />
-      {ok && <div className="caja-ok"><span aria-hidden="true">✔️</span> {ok}</div>}
+      {ok && <div className="caja-ok"><CircleCheck size={18} aria-hidden="true" /> {ok}</div>}
       <div className="tabla-scroll">
         <table className="tabla">
           <thead>

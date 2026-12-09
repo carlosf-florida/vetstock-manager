@@ -861,3 +861,94 @@ input[type="radio"]:focus-visible,
   .etiqueta { border: 1px solid #777 !important; background: none !important; color: #000 !important; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- Ciclo del pedido (firma y pago en paralelo) ---------- */
+.ciclo { display: grid; gap: 1rem; margin: 0.4rem 0 1.4rem; }
+.ciclo-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); gap: 0.5rem; position: relative; }
+.ciclo-pasos > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; font-size: 0.86rem; color: var(--texto-suave); }
+.ciclo-pasos > li::before { content: ''; position: absolute; top: 18px; right: 50%; width: 100%; height: 2px; background: var(--linea); z-index: 0; }
+.ciclo-pasos > li:first-child::before { display: none; }
+.ciclo-pasos > li.hecho::before, .ciclo-pasos > li.actual::before { background: var(--verde); }
+.ciclo-icono { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--superficie); border: 2px solid var(--linea); color: var(--texto-suave); }
+.ciclo-icono svg { width: 17px; height: 17px; }
+.hecho > .ciclo-icono, .ciclo-check.hecho .ciclo-icono { background: var(--verde); border-color: var(--verde); color: #fff; }
+.actual > .ciclo-icono { border-color: var(--tinta); color: var(--tinta); box-shadow: 0 0 0 4px var(--tinta-100); }
+.hecho, .actual { color: var(--texto); }
+.actual > .ciclo-texto { font-weight: 700; }
+.ciclo-texto small { display: block; font-size: 0.78rem; color: var(--texto-suave); font-weight: 500; }
+.ciclo-paralelo { flex-direction: row !important; justify-content: center; align-items: flex-start !important; gap: 0.3rem !important; }
+.ciclo-check { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; flex: 1; }
+.ciclo-reserva { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.6rem 0.85rem; border-radius: var(--radio-control); background: var(--tinta-100); color: var(--tinta); font-size: 0.92rem; }
+.ciclo-reserva.urgente { background: var(--ambar-100); color: var(--ambar); }
+.ciclo-reserva svg { width: 18px; height: 18px; flex: none; }
+.ciclo-falta { border: 1px solid var(--linea); border-radius: var(--radio); padding: 0.8rem 1rem; }
+.ciclo-falta h3 { margin: 0 0 0.5rem; font-size: 0.98rem; }
+.ciclo-falta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.ciclo-falta li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; }
+.ciclo-falta li > svg { width: 18px; height: 18px; color: var(--ambar); }
+.ciclo-nota { margin: 0; color: var(--verde-oscuro); font-weight: 600; }
+.ciclo-cancelado { grid-template-columns: 24px 1fr; align-items: start; padding: 0.8rem 1rem; border-radius: var(--radio); background: var(--peligro-100); color: var(--peligro); }
+.ciclo-cancelado p { margin: 0.2rem 0 0; color: var(--texto); }
+@media (max-width: 640px) {
+  .ciclo-pasos { grid-template-columns: 1fr; gap: 0.35rem; }
+  .ciclo-pasos > li { flex-direction: row; text-align: left; }
+  .ciclo-pasos > li::before { display: none; }
+  .ciclo-paralelo { justify-content: flex-start; flex-wrap: wrap; }
+  .ciclo-check { flex-direction: row; flex: none; }
+  .ciclo-falta li { grid-template-columns: 20px minmax(0, 1fr); }
+  .ciclo-falta li .btn { grid-column: 2; justify-self: start; }
+}
+
+/* ---------- Carrito lateral ---------- */
+.btn-bloque { width: 100%; justify-content: center; }
+.cajon-lineas { list-style: none; margin: 0; padding: 0; }
+.cajon-lineas li { display: grid; gap: 0.5rem; padding: 0.85rem 0; border-bottom: 1px solid var(--linea-suave); }
+.cajon-lineas li:last-child { border-bottom: 0; }
+.cajon-lineas li.con-aviso { background: linear-gradient(90deg, var(--peligro-100), transparent 70%); margin: 0 -1.2rem; padding-inline: 1.2rem; }
+.cajon-linea-datos { display: grid; gap: 0.1rem; min-width: 0; }
+.cajon-linea-datos strong { font-size: 0.95rem; }
+.cajon-linea-datos .texto-suave { font-size: 0.84rem; }
+.cajon-linea-acciones { display: flex; align-items: center; gap: 0.6rem; }
+.cajon-subtotal { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.paso-cantidad { display: inline-flex; align-items: center; border: 1px solid var(--linea); border-radius: var(--radio-control); overflow: hidden; background: var(--superficie); }
+.paso-cantidad button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: none; color: var(--tinta); cursor: pointer; }
+.paso-cantidad button:hover:not(:disabled) { background: var(--lienzo); }
+.paso-cantidad button:disabled { color: var(--linea); cursor: not-allowed; }
+.paso-cantidad button:focus-visible { outline: none; box-shadow: inset var(--foco); }
+.paso-cantidad output, .paso-cantidad input { min-width: 2.6rem; width: 3.2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; border: 0; border-inline: 1px solid var(--linea); height: 32px; line-height: 32px; font: inherit; font-weight: 700; color: var(--texto); background: none; -moz-appearance: textfield; }
+.paso-cantidad input::-webkit-outer-spin-button, .paso-cantidad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.paso-cantidad input:focus { outline: none; background: var(--tinta-100); }
+.cajon-totales { margin: 0; display: grid; gap: 0.2rem; font-variant-numeric: tabular-nums; }
+.cajon-totales div { display: flex; justify-content: space-between; gap: 1rem; }
+.cajon-totales dt { color: var(--texto-suave); }
+.cajon-totales dd { margin: 0; }
+.cajon-total { font-weight: 750; font-size: 1.05rem; padding-top: 0.3rem; border-top: 1px solid var(--linea); margin-top: 0.2rem; }
+.cajon-total dt { color: var(--texto); }
+.cajon-nota { margin: 0; font-size: 0.82rem; }
+.cajon-vacio { display: grid; justify-items: center; gap: 0.6rem; padding: 3rem 1rem; color: var(--texto-suave); text-align: center; }
+.cajon-vacio svg { width: 34px; height: 34px; color: var(--linea); }
+
+/* ---------- Catálogo ---------- */
+.catalogo-filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; margin: 0.4rem 0 0.6rem; }
+.catalogo-busqueda .input { width: 100%; height: 42px; font-size: 0.98rem; }
+.catalogo-orden .input { height: 42px; }
+.catalogo-chips { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.catalogo-chips .vistas-pedidos { margin: 0; }
+.catalogo-cuenta { font-size: 0.76rem; color: var(--texto-suave); font-weight: 600; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
+.catalogo-resumen { display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; margin: 0.8rem 0 0.6rem; color: var(--texto-suave); font-size: 0.9rem; }
+.producto-anadir { align-items: center; }
+.producto-anadir .paso-cantidad { flex: none; }
+.producto-cabecera .etiqueta svg { width: 13px; height: 13px; }
+@media (max-width: 640px) {
+  .catalogo-filtros { grid-template-columns: 1fr; }
+  .catalogo-chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 0.2rem; }
+  .catalogo-chips .vistas-pedidos { flex-wrap: nowrap; flex: none; }
+}
+
+/* Detalle del pedido: acción secundaria a la derecha de la cabecera y cifras alineadas */
+.cabecera-pedido-acciones { margin-left: auto; }
+.tabla .num, td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fila-aviso td small { display: block; margin-top: 0.15rem; }
+.enlace-volver { display: inline-flex; align-items: center; gap: 0.35rem; }
+.titulo-con-icono { display: flex; align-items: center; gap: 0.5rem; }
+.titulo-con-icono svg { color: var(--azul, #0F3A5F); flex: none; }

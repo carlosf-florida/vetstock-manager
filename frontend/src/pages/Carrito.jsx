@@ -10,11 +10,14 @@ import { ErrorBox, SinDatos, Spinner } from '../components/Spinner.jsx'
 import { useNotificaciones } from '../components/Notificaciones.jsx'
 import ImportesPedido from '../components/pedido/ImportesPedido.jsx'
 import { useAuth } from '../auth.jsx'
+import { TriangleAlert } from 'lucide-react'
+import { Confirmacion } from '../components/ui/Superpuesto.jsx'
 
 export default function Carrito() {
   const navigate = useNavigate()
   const [lineas, setLineas] = useState(leerCarrito)
   const [observaciones, setObservaciones] = useState('')
+  const [confirmarVaciar, setConfirmarVaciar] = useState(false)
   const [errores, setErrores] = useState({})
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -196,7 +199,7 @@ export default function Carrito() {
       <ErrorBox mensaje={errorComprobacion} onReintentar={comprobarCatalogo} />
       {avisosVigentes.length > 0 && (
         <div className="caja-error" role="status">
-          <span aria-hidden="true">⚠️</span>
+          <TriangleAlert size={18} aria-hidden="true" />
           <ul className="caja-error-texto lista-avisos">
             {avisosVigentes.map((a) => <li key={`${a.productoId}-${a.tipo}`}>{a.texto}</li>)}
           </ul>
@@ -328,12 +331,21 @@ export default function Carrito() {
           <button
             type="button"
             className="btn btn-peligro"
-            onClick={() => { if (window.confirm('¿Vaciar el carrito? Se quitarán todos los productos.')) vaciarCarrito() }}
+            onClick={() => setConfirmarVaciar(true)}
             disabled={enviando}
           >
             Vaciar carrito
           </button>
         </div>
+        <Confirmacion
+          abierto={confirmarVaciar}
+          titulo="Vaciar el carrito"
+          texto="Se quitarán todos los productos del carrito. Todavía no se ha reservado stock, así que no afecta a ningún pedido."
+          accion="Vaciar carrito"
+          peligro
+          onConfirmar={() => { vaciarCarrito(); setConfirmarVaciar(false) }}
+          onCerrar={() => setConfirmarVaciar(false)}
+        />
         <p className="texto-suave">
           «Enviar a firma» reserva el stock y deja el pedido pendiente de la firma del veterinario asignado; «Guardar como borrador» lo deja editable sin reservar stock.
         </p>

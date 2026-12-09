@@ -54,7 +54,12 @@ function Notificacion({ datos, onCerrar }) {
       <span className="notificacion-icono" aria-hidden="true">{tipo === 'error' ? <TriangleAlert size={18} /> : <CircleCheck size={18} />}</span>
       <p className="notificacion-texto">{texto}</p>
       <div className="notificacion-acciones">
-        {enlace && (
+        {enlace?.accion && (
+          <button type="button" className="btn btn-mini btn-secundario" onClick={() => { onCerrar(id); enlace.accion() }}>
+            {enlace.texto}
+          </button>
+        )}
+        {enlace?.a && (
           <Link className="btn btn-mini btn-secundario" to={enlace.a} onClick={() => onCerrar(id)}>
             {enlace.texto}
           </Link>

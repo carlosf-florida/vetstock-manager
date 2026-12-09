@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import { dinero } from '../format.js'
 import { ErrorBox } from '../components/Spinner.jsx'
 import ImportesPedido from '../components/pedido/ImportesPedido.jsx'
+import { CircleCheck, CreditCard, TriangleAlert } from 'lucide-react'
 
 /**
  * Pasarela de pago SIMULADA. Llama a POST /api/pagos/simulado/{referencia}
@@ -68,7 +69,7 @@ export default function PasarelaPago() {
           Pasarela de pago <strong>SIMULADA</strong> · entorno de pruebas, no se realiza ningún cobro real
         </div>
 
-        <h1><span aria-hidden="true">💳</span> Pasarela de pago</h1>
+        <h1 className="titulo-con-icono"><CreditCard aria-hidden="true" /> Pasarela de pago</h1>
         <p className="texto-suave">
           Referencia: <code>{referencia}</code>
           {datos.importe != null && <> · Importe: <strong>{dinero(datos.importe)}</strong></>}
@@ -82,7 +83,7 @@ export default function PasarelaPago() {
 
         {resultado === 'CONFIRMADO' && (
           <div className="caja-ok">
-            <span aria-hidden="true">✔️</span>
+            <CircleCheck size={18} aria-hidden="true" />
             <div className="caja-error-texto">
               Pago CONFIRMADO por la notificación del proveedor (simulado). Si el veterinario asignado ya lo ha firmado,
               el pedido pasa a «Listo para preparar»; si no, queda pagado a la espera de su firma.
@@ -91,7 +92,7 @@ export default function PasarelaPago() {
         )}
         {resultado === 'FALLADO' && (
           <div className="caja-error">
-            <span aria-hidden="true">⚠️</span>
+            <TriangleAlert size={18} aria-hidden="true" />
             <div className="caja-error-texto">
               El pago ha FALLADO (simulado). No se ha cobrado nada. Puedes reintentarlo: se creará un intento nuevo con otra referencia.
             </div>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
 import { ROLES } from '../format.js'
-import { EVENTO_CARRITO, unidadesCarrito } from '../carrito.js'
+import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO, unidadesCarrito } from '../carrito.js'
+import CarritoCajon from './CarritoCajon.jsx'
 import { Boxes, Building2, ChartColumn, ClipboardList, House, Layers, LayoutDashboard, LogOut, Menu, Package, PawPrint, ReceiptText, RefreshCw, ShoppingCart, Store, Truck, UserPlus, Warehouse } from 'lucide-react'
 import MenuLateral, { GrupoMenu, usePantallaPequena } from './MenuLateral.jsx'
 
@@ -54,6 +55,16 @@ function Enlaces({ lista }) {
 // Acceso al carrito con el número de UNIDADES totales (no de productos distintos)
 function AccesoCarrito() {
   const [unidades, setUnidades] = useState(() => unidadesCarrito())
+  const [abierto, setAbierto] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const abrir = () => setAbierto(true)
+    window.addEventListener(EVENTO_ABRIR_CARRITO, abrir)
+    return () => window.removeEventListener(EVENTO_ABRIR_CARRITO, abrir)
+  }, [])
+  // Al cambiar de pantalla (por ejemplo, ir a confirmar el pedido) se cierra
+  useEffect(() => { setAbierto(false) }, [pathname])
 
   useEffect(() => {
     const refrescar = () => setUnidades(unidadesCarrito())
@@ -64,11 +75,15 @@ function AccesoCarrito() {
 
   const etiqueta = unidades === 0 ? 'Carrito vacío' : `Carrito: ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}`
   return (
-    <NavLink to="/carrito" className={({ isActive }) => 'carrito-acceso' + (isActive ? ' activo' : '')} aria-label={etiqueta} title={etiqueta}>
-      <ShoppingCart size={18} aria-hidden="true" />
-      <span className="carrito-acceso-texto">Carrito</span>
-      <span className="carrito-contador" data-vacio={unidades === 0} aria-hidden="true">{unidades}</span>
-    </NavLink>
+    <>
+      <button type="button" className={'carrito-acceso' + (pathname === '/carrito' ? ' activo' : '')}
+        aria-label={etiqueta} title={etiqueta} aria-haspopup="dialog" onClick={() => setAbierto(true)}>
+        <ShoppingCart size={18} aria-hidden="true" />
+        <span className="carrito-acceso-texto">Carrito</span>
+        <span className="carrito-contador" data-vacio={unidades === 0} aria-hidden="true">{unidades}</span>
+      </button>
+      <CarritoCajon abierto={abierto} onCerrar={() => setAbierto(false)} />
+    </>
   )
 }
 

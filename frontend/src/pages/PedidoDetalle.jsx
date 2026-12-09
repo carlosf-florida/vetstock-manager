@@ -10,6 +10,10 @@ import DocumentosSeccion from '../components/pedido/DocumentosSeccion.jsx'
 import PagoSeccion from '../components/pedido/PagoSeccion.jsx'
 import FirmaSeccion from '../components/pedido/FirmaSeccion.jsx'
 import ImportesPedido from '../components/pedido/ImportesPedido.jsx'
+import CicloPedido from '../components/pedido/CicloPedido.jsx'
+import RepetirPedido from '../components/pedido/RepetirPedido.jsx'
+import { Confirmacion } from '../components/ui/Superpuesto.jsx'
+import { ArrowLeft } from 'lucide-react'
 import {
   infoEstadoFirma,
   infoEstadoPago,
@@ -30,6 +34,7 @@ export default function PedidoDetalle() {
   const [accionOk, setAccionOk] = useState(null)
   const [procesando, setProcesando] = useState(false)
   const [pestaña, setPestaña] = useState('resumen')
+  const [confirmarCancelar, setConfirmarCancelar] = useState(false)
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -94,9 +99,9 @@ export default function PedidoDetalle() {
 
   const enviarFirma = () =>
     accion(() => api.patch(`/api/pedidos/${id}/enviar-firma`), 'Pedido enviado a firma: se ha reservado el stock.')
-  const cancelar = () => {
-    if (!window.confirm('¿Seguro que quieres cancelar este pedido?')) return
-    accion(() => api.patch(`/api/pedidos/${id}/cancelar`), 'Pedido cancelado.')
+  const cancelar = async () => {
+    await accion(() => api.patch(`/api/pedidos/${id}/cancelar`), 'Pedido cancelado.')
+    setConfirmarCancelar(false)
   }
   const alFirmar = async () => {
     // Si ya estaba pagado queda listo para preparar; si no, se continúa con el pago
@@ -114,17 +119,20 @@ export default function PedidoDetalle() {
   if (error) return (
     <section>
       <ErrorBox mensaje={error} onReintentar={cargar} />
-      <p><Link className="btn btn-secundario" to={'/mis-pedidos' + (location.state?.volver || '')}>← Volver a mis pedidos</Link></p>
+      <p><Link className="btn btn-secundario" to={'/mis-pedidos' + (location.state?.volver || '')}><ArrowLeft size={16} aria-hidden="true" /> Volver a mis pedidos</Link></p>
     </section>
   )
   if (!pedido) return null
 
   return (
     <section>
-      <p><Link to={'/mis-pedidos' + (location.state?.volver || '')} className="enlace-volver">← Volver a mis pedidos</Link></p>
+      <p><Link to={'/mis-pedidos' + (location.state?.volver || '')} className="enlace-volver"><ArrowLeft size={16} aria-hidden="true" /> Volver a mis pedidos</Link></p>
       <div className="cabecera-pedido">
         <h1>Pedido #{pedido.id}</h1>
         <BadgeEstadoPedido estado={estado} />
+        {usuario?.rol !== 'ADMIN' && estado !== 'BORRADOR' && (
+          <span className="cabecera-pedido-acciones"><RepetirPedido pedidoId={pedido.id} /></span>
+        )}
       </div>
       {pedido.clinicaNombre && <p className="texto-suave">Clínica: {pedido.clinicaNombre}</p>}
       {pedido.creadoPorNombre && <p className="texto-suave">Realizado por: <strong>{pedido.creadoPorNombre}</strong></p>}
@@ -134,6 +142,16 @@ export default function PedidoDetalle() {
       <ErrorBox mensaje={accionError} />
       {accionOk && <div className="caja-ok">{accionOk}</div>}
       {procesando && <Spinner texto="Procesando la operación…" />}
+
+      <CicloPedido
+        pedido={pedido}
+        puedeFirmar={puedeFirmar}
+        puedePagar={puedePagar}
+        procesando={procesando}
+        onEnviarFirma={enviarFirma}
+        onFirmar={() => setPestaña('firma')}
+        onPagar={() => setPestaña('pago')}
+      />
 
       <div className="pestañas" role="tablist">
         <button role="tab" aria-selected={pestaña === 'resumen'} className={'pestaña' + (pestaña === 'resumen' ? ' activa' : '')} onClick={() => setPestaña('resumen')}>Resumen</button>
@@ -156,20 +174,25 @@ export default function PedidoDetalle() {
           <h2>Cronología</h2>
           <CronologiaFechas pedido={pedido} />
 
-          <h2>Acciones según el estado</h2>
-          <AccionesPedido
-            estado={estado}
-            pagado={Boolean(pedido.fechaPago)}
-            puedeFirmar={puedeFirmar}
-            puedePagar={puedePagar}
-            procesando={procesando}
-            enviarFirma={enviarFirma}
-            cancelar={cancelar}
-            irAFirmar={() => setPestaña('firma')}
-            irAPagar={() => setPestaña('pago')}
-          />
+          {/* Un pedido pagado no se cancela desde la aplicación; el veterinario asignado sí puede rechazarlo */}
+          {['BORRADOR', 'PENDIENTE_FIRMA', 'FIRMADO', 'LISTO_PREPARAR'].includes(estado) && !pedido.fechaPago && (
+            <div className="acciones-fila">
+              <button type="button" className="btn btn-peligro" onClick={() => setConfirmarCancelar(true)} disabled={procesando}>Cancelar pedido</button>
+            </div>
+          )}
         </div>
       )}
+
+      <Confirmacion
+        abierto={confirmarCancelar}
+        titulo={`Cancelar el pedido #${pedido.id}`}
+        texto="El pedido dejará de tramitarse y se liberará el stock reservado. No se puede deshacer."
+        accion="Cancelar pedido"
+        peligro
+        ocupado={procesando}
+        onConfirmar={cancelar}
+        onCerrar={() => setConfirmarCancelar(false)}
+      />
 
       {pestaña === 'firma' && puedeFirmar && (
         <FirmaSeccion
@@ -209,35 +232,4 @@ function EstadoAutorizacionPago({ pedido }) {
       <p><strong>Pago:</strong> <span className={`etiqueta ${pago.clase}`}>{pago.texto}</span></p>
     </div>
   )
-}
-
-function AccionesPedido({ estado, pagado, puedeFirmar, puedePagar, procesando, enviarFirma, cancelar, irAFirmar, irAPagar }) {
-  if (estado === 'BORRADOR') {
-    return (
-      <div className="acciones-fila">
-        <button type="button" className="btn btn-primario" onClick={enviarFirma} disabled={procesando}>Enviar a firma</button>
-        <button type="button" className="btn btn-peligro" onClick={cancelar} disabled={procesando}>Cancelar pedido</button>
-      </div>
-    )
-  }
-  if (['PENDIENTE_FIRMA', 'FIRMADO', 'LISTO_PREPARAR'].includes(estado) && (puedeFirmar || puedePagar || !pagado)) {
-    return (
-      <div className="acciones-fila">
-        {puedeFirmar && <button type="button" className="btn btn-primario" onClick={irAFirmar} disabled={procesando}>Revisar y firmar</button>}
-        {puedePagar && <button type="button" className={puedeFirmar ? 'btn btn-secundario' : 'btn btn-primario'} onClick={irAPagar} disabled={procesando}>Pagar (entorno de pruebas)</button>}
-        {!puedeFirmar && estado === 'PENDIENTE_FIRMA' && (
-          <p className="texto-suave">
-            Falta la firma del veterinario asignado. {pagado ? 'El pago ya está confirmado.' : 'Puedes pagarlo ya: no se preparará hasta que esté firmado.'}
-          </p>
-        )}
-        {/* Un pedido pagado no se cancela desde la aplicación; el veterinario asignado sí puede rechazarlo */}
-        {!pagado && <button type="button" className="btn btn-peligro" onClick={cancelar} disabled={procesando}>Cancelar pedido</button>}
-      </div>
-    )
-  }
-  if (estado === 'CANCELADO') return <p className="texto-suave">Este pedido está cancelado: no admite más acciones.</p>
-  if (['PENDIENTE_FIRMA', 'FIRMADO', 'LISTO_PREPARAR'].includes(estado)) {
-    return <p className="texto-suave">Pedido firmado y pagado: la distribuidora lo preparará desde su panel.</p>
-  }
-  return <p className="texto-suave">El pedido está en preparación/logística: la distribuidora lo gestionará desde el panel de administración.</p>
 }

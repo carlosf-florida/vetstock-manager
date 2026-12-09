@@ -37,9 +37,12 @@ import java.util.List;
 public class PedidoController {
 
     private final PedidoService pedidoService;
+    private final long horasCaducidad;
 
-    public PedidoController(PedidoService pedidoService) {
+    public PedidoController(PedidoService pedidoService,
+                            @org.springframework.beans.factory.annotation.Value("${vetstock.reservas.horas-caducidad:72}") long horasCaducidad) {
         this.pedidoService = pedidoService;
+        this.horasCaducidad = horasCaducidad;
     }
 
     @GetMapping
@@ -54,6 +57,18 @@ public class PedidoController {
     @GetMapping("/{id}")
     public PedidoResponse obtener(@PathVariable Long id, Authentication auth) {
         return segunRol(pedidoService.obtener(id, auth.getName(), AuthUtil.esAdmin(auth)), auth);
+    }
+
+    /** Propuesta para repetir el pedido con el stock de hoy. No crea ni reserva nada. */
+    @GetMapping("/{id}/repetir")
+    public es.florida.vet.dto.RepeticionPedidoResponse repetir(@PathVariable Long id, Authentication auth) {
+        return pedidoService.repetir(id, auth.getName(), AuthUtil.esAdmin(auth));
+    }
+
+    /** Horas que dura la reserva de stock de un pedido sin pagar (para la cuenta atrás de la interfaz). */
+    @GetMapping("/plazo-reserva")
+    public java.util.Map<String, Long> plazoReserva() {
+        return java.util.Map.of("horas", horasCaducidad);
     }
 
     /** Crear pedido: ADMIN (en nombre de un cliente), VETERINARIO o AUXILIAR. */

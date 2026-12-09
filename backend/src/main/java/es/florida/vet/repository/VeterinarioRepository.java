@@ -10,6 +10,8 @@ public interface VeterinarioRepository extends JpaRepository<Veterinario, Long> 
     Optional<Veterinario> findByUsuarioUsername(String username);
     List<Veterinario> findAllByOrderByIdAsc();
     List<Veterinario> findByClinicaId(Long clinicaId);
+
+    Optional<Veterinario> findByUsuarioId(Long usuarioId);
     boolean existsByNumeroColegiado(String numeroColegiado);
     Optional<Veterinario> findByNumeroColegiado(String numeroColegiado);
 }

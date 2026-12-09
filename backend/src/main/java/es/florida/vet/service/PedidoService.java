@@ -142,6 +142,44 @@ public class PedidoService {
         return respuesta(pedido);
     }
 
+    /**
+     * Propuesta para repetir un pedido anterior: mismas líneas, ajustadas al stock disponible
+     * ahora mismo. Solo lee; no crea pedido ni reserva stock. Lo puede pedir la propia clínica
+     * (o administración), con el mismo control de acceso que ver el pedido.
+     */
+    @Transactional(readOnly = true)
+    public es.florida.vet.dto.RepeticionPedidoResponse repetir(Long id, String username, boolean esAdmin) {
+        Pedido pedido = buscarPedido(id);
+        comprobarAccesoAClinica(pedido, username, esAdmin);
+        var lineas = new java.util.ArrayList<es.florida.vet.dto.RepeticionPedidoResponse.Linea>();
+        int unidades = 0;
+        int conAviso = 0;
+        for (LineaPedido linea : pedido.getLineas()) {
+            var producto = linea.getProducto();
+            int disponible = Math.max(0, producto.getStockDisponible());
+            int propuesta;
+            String motivo;
+            if (!producto.isActivo()) {
+                propuesta = 0;
+                motivo = "El producto ya no está en el catálogo";
+            } else if (disponible == 0) {
+                propuesta = 0;
+                motivo = "Sin stock disponible ahora";
+            } else if (disponible < linea.getCantidad()) {
+                propuesta = disponible;
+                motivo = "Solo quedan " + disponible + " disponibles";
+            } else {
+                propuesta = linea.getCantidad();
+                motivo = null;
+            }
+            if (motivo != null) conAviso++;
+            unidades += propuesta;
+            lineas.add(new es.florida.vet.dto.RepeticionPedidoResponse.Linea(producto.getId(), producto.getCodigo(),
+                    producto.getNombre(), producto.getPrecio(), linea.getCantidad(), disponible, propuesta, motivo));
+        }
+        return new es.florida.vet.dto.RepeticionPedidoResponse(pedido.getId(), lineas, unidades, conAviso);
+    }
+
     // ------------------------------------------------------------------
     // Creación y edición (solo en BORRADOR)
     // ------------------------------------------------------------------

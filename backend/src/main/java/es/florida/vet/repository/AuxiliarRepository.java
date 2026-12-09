@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface AuxiliarRepository extends JpaRepository<Auxiliar, Long> {
     Optional<Auxiliar> findByUsuarioUsername(String username);
+
+    Optional<Auxiliar> findByUsuarioId(Long usuarioId);
 }

@@ -29,6 +29,9 @@ HTTP: `200` OK · `201` creado · `400` regla de negocio/datos inválidos · `40
 - `GET /api/veterinarios`: ADMIN ve todos; el cliente autenticado ve los de su clínica.
 - `POST /api/veterinarios` `{username,password,nombreCompleto,clinicaId,numeroColegiado,telefono}`: ADMIN.
 - `GET /api/auxiliares` y `POST /api/auxiliares` `{username,password,nombreCompleto,clinicaId}`: ADMIN.
+- `GET /api/usuarios`: ADMIN. Todas las cuentas con `rol`, `activo`, clínica, `numeroColegiado`, `responsableDeClinica` y `pedidosPorFirmar`. Nunca incluye la contraseña.
+- `PUT /api/usuarios/{id}` `{nombreCompleto, telefono?, email?}`: ADMIN. Teléfono y email solo se guardan en veterinarios. Usuario, rol, clínica y colegiado no se cambian aquí porque identifican a la persona en pedidos y firmas.
+- `PATCH /api/usuarios/{id}/activo` `{activo}`: ADMIN. **No borra nada**: la cuenta desactivada no puede iniciar sesión y la sesión que tuviera abierta responde 401 en la siguiente petición. 400 si es tu propia cuenta, el último administrador activo, el veterinario responsable de una clínica (asigna antes otro) o un veterinario con pedidos asignados que aún necesitan su firma.
 
 ## Pedidos
 
@@ -43,6 +46,8 @@ HTTP: `200` OK · `201` creado · `400` regla de negocio/datos inválidos · `40
 | `GET /api/pedidos/{id}/firma` | ADMIN o su clínica | Responsable y firmante separados; colegiado identificativo opcional |
 | `GET /api/pedidos/{id}/firma/imagen` | ADMIN o su clínica | Imagen PNG/JPG |
 | `PATCH /api/pedidos/{id}/cancelar` | ADMIN o su clínica | Libera la reserva y guarda `motivoCancelacion`. Un pedido pagado no se cancela (nadie) |
+| `GET /api/pedidos/{id}/repetir` | ADMIN o su clínica | Solo lectura: devuelve las líneas del pedido con `cantidadPropuesta` ajustada al stock disponible hoy y un `motivo` cuando es menor (sin stock, producto retirado). No crea pedido ni reserva stock; al crear el pedido nuevo el servidor vuelve a validar precios y stock |
+| `GET /api/pedidos/plazo-reserva` | sesión | `{horas}`: duración de la reserva sin pago (72 por defecto), para la cuenta atrás de la interfaz |
 | `GET /api/pagos?pedidoId={id}` | ADMIN o su clínica | Intentos de pago, del más reciente al más antiguo; un intento pendiente puede continuarse con su referencia |
 
 Firma con ratón o imagen PNG/JPG de hasta 5 MB. `numeroColegiado` es opcional, debe coincidir si se informa y **no sustituye a la firma ni autentica**. 
@@ -111,6 +116,7 @@ El pago confirmado, la firma posterior y las transiciones de logística solicita
 - ADMIN o su clínica: `GET /api/pedidos/{id}/documentos`, `GET /api/documentos/{id}/descargar`.
 - ADMIN: `GET /api/informes/productos-top?limite=10`, `/pedidos-por-mes`, `/stock-bajo`, `/pendientes`, `/tiempos`, `/destinos`.
 - Sesión: `GET /api/dashboard`, datos según rol.
+- ADMIN: `GET /api/dashboard/kpis`: `porFirmar`, `pagadosPendientesFirma`, `pendientesPago`, `listosPreparar` (mismo criterio que la lista de pedidos), `enPreparacion`, `preparados`, `expedidos30Dias`, `stockCritico` (productos activos con disponible ≤ mínimo), `reservasPorCaducar` (las que vencen en menos de 24 h, con `caducaEl`), `volumenPorSalida` y `volumenPorClinica` (`{nombre,pedidos,importe}` sin borradores ni cancelados) y `horasCaducidadReserva`.
 
 ## Solicitudes de alta
 

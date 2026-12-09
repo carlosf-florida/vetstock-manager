@@ -23,6 +23,9 @@ public class DashboardService {
     private final SesionService sesionService;
     private final PagoRepository pagoRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${vetstock.reservas.horas-caducidad:72}")
+    private long horasCaducidad;
+
     public DashboardService(PedidoRepository pedidoRepository,
                             ProductoRepository productoRepository,
                             SesionService sesionService,
@@ -67,6 +70,91 @@ public class DashboardService {
             datos.put("ultimosPedidos", pedidos.stream().limit(5).map(PedidoResponse::desde).map(PedidoResponse::sinLogisticaInterna).toList());
         }
         return datos;
+    }
+
+    /** Ventana para avisar de reservas que caducan pronto (horas). */
+    static final long AVISO_CADUCIDAD_HORAS = 24;
+
+    /**
+     * Indicadores del panel de administración. Se calculan con las mismas reglas que la lista de
+     * pedidos (AutorizacionPedido), así el número de cada tarjeta coincide con la lista que abre.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> kpis() {
+        List<Pedido> pedidos = pedidoRepository.findAllByOrderByFechaCreacionDesc();
+        Map<Long, java.math.BigDecimal> confirmados = new java.util.HashMap<>();
+        pagoRepository.findByEstado(es.florida.vet.enums.EstadoPago.CONFIRMADO)
+                .forEach(pago -> confirmados.put(pago.getPedido().getId(), pago.getImporte()));
+        java.time.LocalDateTime ahora = java.time.LocalDateTime.now();
+
+        Map<String, Object> datos = new LinkedHashMap<>();
+        datos.put("horasCaducidadReserva", horasCaducidad);
+        datos.put("porFirmar", pedidos.stream().filter(DashboardService::necesitaFirma).count());
+        datos.put("pagadosPendientesFirma", pedidos.stream()
+                .filter(p -> p.getFechaPago() != null && necesitaFirma(p)).count());
+        datos.put("pendientesPago", pedidos.stream().filter(DashboardService::pagoPendiente).count());
+        datos.put("listosPreparar", pedidos.stream()
+                .filter(p -> AutorizacionPedido.de(p, confirmados.get(p.getId())).listoParaPreparar()).count());
+        datos.put("enPreparacion", pedidos.stream().filter(p -> p.getEstado() == EstadoPedido.EN_PREPARACION).count());
+        datos.put("preparados", pedidos.stream().filter(p -> p.getEstado() == EstadoPedido.PREPARADO).count());
+        datos.put("expedidos30Dias", pedidos.stream().filter(p -> p.getEstado() == EstadoPedido.EXPEDIDO
+                && p.getFechaExpedicion() != null && p.getFechaExpedicion().isAfter(ahora.minusDays(30))).count());
+
+        // Stock crítico: disponible por debajo o igual al mínimo, ordenado por lo que falta
+        datos.put("stockCritico", productoRepository.findAllByOrderByNombreAsc().stream()
+                .filter(p -> p.isActivo() && p.isStockBajo())
+                .sorted(java.util.Comparator.comparingInt(p -> p.getStockDisponible() - p.getStockMinimo()))
+                .map(p -> {
+                    Map<String, Object> fila = new LinkedHashMap<>();
+                    fila.put("id", p.getId());
+                    fila.put("codigo", p.getCodigo());
+                    fila.put("nombre", p.getNombre());
+                    fila.put("disponible", p.getStockDisponible());
+                    fila.put("minimo", p.getStockMinimo());
+                    return fila;
+                }).toList());
+
+        // Reservas que caducan en las próximas horas: enviados a firma, sin pago, aún con reserva
+        datos.put("reservasPorCaducar", pedidos.stream()
+                .filter(p -> p.getFechaPago() == null && p.getFechaEnvioFirma() != null
+                        && (p.getEstado() == EstadoPedido.PENDIENTE_FIRMA || p.getEstado() == EstadoPedido.FIRMADO))
+                .map(p -> Map.entry(p, p.getFechaEnvioFirma().plusHours(horasCaducidad)))
+                .filter(e -> e.getValue().isBefore(ahora.plusHours(AVISO_CADUCIDAD_HORAS)))
+                .sorted(Map.Entry.comparingByValue())
+                .map(e -> {
+                    Pedido p = e.getKey();
+                    Map<String, Object> fila = new LinkedHashMap<>();
+                    fila.put("id", p.getId());
+                    fila.put("clinica", p.getClinica().getNombre());
+                    fila.put("estado", p.getEstado().name());
+                    fila.put("total", p.getTotal());
+                    fila.put("caducaEl", e.getValue());
+                    return fila;
+                }).toList());
+
+        // Volumen de pedidos en curso o expedidos (sin borradores ni cancelados)
+        List<Pedido> conVolumen = pedidos.stream()
+                .filter(p -> p.getEstado() != EstadoPedido.BORRADOR && p.getEstado() != EstadoPedido.CANCELADO).toList();
+        datos.put("volumenPorSalida", agrupar(conVolumen,
+                p -> p.getDestino() == null ? "Sin salida asignada" : p.getDestino().getEtiqueta()));
+        datos.put("volumenPorClinica", agrupar(conVolumen, p -> p.getClinica().getNombre()));
+        return datos;
+    }
+
+    private static List<Map<String, Object>> agrupar(List<Pedido> pedidos, java.util.function.Function<Pedido, String> clave) {
+        Map<String, List<Pedido>> grupos = pedidos.stream()
+                .collect(java.util.stream.Collectors.groupingBy(clave, java.util.TreeMap::new, java.util.stream.Collectors.toList()));
+        return grupos.entrySet().stream()
+                .map(e -> {
+                    Map<String, Object> fila = new LinkedHashMap<>();
+                    fila.put("nombre", e.getKey());
+                    fila.put("pedidos", e.getValue().size());
+                    fila.put("importe", e.getValue().stream().map(Pedido::getTotal)
+                            .filter(java.util.Objects::nonNull).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add));
+                    return fila;
+                })
+                .sorted((a, b) -> Integer.compare((int) b.get("pedidos"), (int) a.get("pedidos")))
+                .toList();
     }
 
     /**

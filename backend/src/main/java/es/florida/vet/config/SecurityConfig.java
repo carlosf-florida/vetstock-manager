@@ -1,5 +1,8 @@
 package es.florida.vet.config;
 
+import es.florida.vet.repository.UsuarioRepository;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+
 import java.io.IOException;
 
 import org.springframework.context.annotation.Bean;
@@ -42,7 +45,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filtroSeguridad(HttpSecurity http, UsuarioRepository usuarioRepository) throws Exception {
         http
             .cors(cors -> cors.configurationSource(configuracionCors()))
             .csrf(csrf -> csrf.disable())
@@ -69,7 +72,7 @@ public class SecurityConfig {
                         "/api/pedidos/*/preparar", "/api/pedidos/*/expedir").hasRole("ADMIN")
                 .requestMatchers("/api/bultos/**", "/api/palets/**", "/api/destinos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/salida").hasRole("ADMIN")
-                .requestMatchers("/api/informes/**", "/api/odoo/**").hasRole("ADMIN")
+                .requestMatchers("/api/informes/**", "/api/odoo/**", "/api/usuarios/**", "/api/dashboard/kpis").hasRole("ADMIN")
                 // Subir documentos: solo el almacén
                 .requestMatchers(HttpMethod.POST, "/api/pedidos/*/documentos").hasRole("ADMIN")
                 // Firma: solo veterinarios. El servicio comprueba que sea el asignado al pedido.
@@ -88,6 +91,8 @@ public class SecurityConfig {
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) ->
                         escribirJson(response, 200, "{\"mensaje\":\"Sesión cerrada\"}")))
+            // Una cuenta desactivada pierde la sesión que tuviera abierta
+            .addFilterAfter(new UsuarioActivoFilter(usuarioRepository), AnonymousAuthenticationFilter.class)
             .exceptionHandling(excepciones -> excepciones
                 // Sin sesión -> 401
                 .authenticationEntryPoint((request, response, excepcion) ->

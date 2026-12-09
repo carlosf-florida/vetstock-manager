@@ -24,4 +24,10 @@ public class DashboardController {
     public Map<String, Object> dashboard(Authentication auth) {
         return dashboardService.resumen(auth.getName(), AuthUtil.esAdmin(auth));
     }
+
+    /** Indicadores del panel de administración (solo ADMIN, ver SecurityConfig). */
+    @GetMapping("/kpis")
+    public Map<String, Object> kpis() {
+        return dashboardService.kpis();
+    }
 }

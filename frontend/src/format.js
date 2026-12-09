@@ -1,3 +1,5 @@
+import { FilePen, PenLine, Signature, CircleCheck, Wrench, Package, Truck, CircleX, Hourglass, CreditCard, TriangleAlert, CircleHelp } from 'lucide-react'
+
 // Formato y catálogos de estados (siempre color + texto + icono, nunca solo color)
 
 // Formato único de moneda en toda la aplicación: «1234,50 €» (español, euros)
@@ -56,28 +58,28 @@ export function fechaCorta(valor) {
 }
 
 export const ESTADOS_PEDIDO = {
-  BORRADOR: { texto: 'Borrador', icono: '📝', clase: 'est-borrador' },
-  PENDIENTE_FIRMA: { texto: 'Pendiente de firma', icono: '✍️', clase: 'est-pendiente-firma' },
-  FIRMADO: { texto: 'Firmado · pendiente de pago', icono: '🖋️', clase: 'est-firmado' },
-  LISTO_PREPARAR: { texto: 'Listo para preparar', icono: '✅', clase: 'est-listo' },
-  EN_PREPARACION: { texto: 'En preparación', icono: '🛠️', clase: 'est-preparacion' },
-  PREPARADO: { texto: 'Preparado', icono: '📦', clase: 'est-preparado' },
-  EXPEDIDO: { texto: 'Expedido', icono: '🚚', clase: 'est-expedido' },
-  CANCELADO: { texto: 'Cancelado', icono: '❌', clase: 'est-cancelado' },
+  BORRADOR: { texto: 'Borrador', icono: FilePen, clase: 'est-borrador' },
+  PENDIENTE_FIRMA: { texto: 'Pendiente de firma', icono: PenLine, clase: 'est-pendiente-firma' },
+  FIRMADO: { texto: 'Firmado, falta el pago', icono: Signature, clase: 'est-firmado' },
+  LISTO_PREPARAR: { texto: 'Listo para preparar', icono: CircleCheck, clase: 'est-listo' },
+  EN_PREPARACION: { texto: 'En preparación', icono: Wrench, clase: 'est-preparacion' },
+  PREPARADO: { texto: 'Preparado', icono: Package, clase: 'est-preparado' },
+  EXPEDIDO: { texto: 'Expedido', icono: Truck, clase: 'est-expedido' },
+  CANCELADO: { texto: 'Cancelado', icono: CircleX, clase: 'est-cancelado' },
 }
 
 export const ESTADOS_PAGO = {
-  PENDIENTE: { texto: 'Pendiente de pago', icono: '⏳', clase: 'est-pago-pendiente' },
-  CONFIRMADO: { texto: 'Pago confirmado', icono: '💳', clase: 'est-pago-confirmado' },
-  FALLADO: { texto: 'Pago fallido', icono: '⚠️', clase: 'est-pago-fallado' },
+  PENDIENTE: { texto: 'Pendiente de pago', icono: Hourglass, clase: 'est-pago-pendiente' },
+  CONFIRMADO: { texto: 'Pago confirmado', icono: CreditCard, clase: 'est-pago-confirmado' },
+  FALLADO: { texto: 'Pago fallido', icono: TriangleAlert, clase: 'est-pago-fallado' },
 }
 
 export function estadoPedido(estado) {
-  return ESTADOS_PEDIDO[estado] || { texto: estado || 'Desconocido', icono: '❔', clase: 'est-otro' }
+  return ESTADOS_PEDIDO[estado] || { texto: estado || 'Desconocido', icono: CircleHelp, clase: 'est-otro' }
 }
 
 export function estadoPago(estado) {
-  return ESTADOS_PAGO[estado] || { texto: estado || 'Sin información de pago', icono: '❔', clase: 'est-otro' }
+  return ESTADOS_PAGO[estado] || { texto: estado || 'Sin información de pago', icono: CircleHelp, clase: 'est-otro' }
 }
 
 export const NOMBRE_ESTADO_PEDIDO = (e) => estadoPedido(e).texto

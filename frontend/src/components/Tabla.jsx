@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { SinDatos } from './Spinner.jsx'
+import { EsqueletoTabla } from './ui/Esqueleto.jsx'
 
 /**
  * Tabla genérica con búsqueda de texto, filtros y paginación en cliente.
@@ -62,7 +64,9 @@ export default function Tabla({
       {(onBusqueda || filtros.length > 0) && (
         <div className="tabla-controles">
           {onBusqueda && (
-            <input
+            <div className="input-con-icono">
+              <Search size={16} aria-hidden="true" />
+              <input
               type="search"
               className="input"
               placeholder={placeholderBusqueda}
@@ -70,6 +74,7 @@ export default function Tabla({
               onChange={(e) => onBusqueda(e.target.value)}
               aria-label={placeholderBusqueda}
             />
+            </div>
           )}
           {filtros.map((f) => (
             <label key={f.etiqueta} className="tabla-filtro">
@@ -92,7 +97,7 @@ export default function Tabla({
       )}
 
       {cargando ? (
-        <p className="cargando-tabla">Cargando datos…</p>
+        <EsqueletoTabla />
       ) : visibles.length === 0 ? (
         // «No hay datos» y «no hay resultados» son situaciones distintas
         <SinDatos mensaje={hayFiltros ? 'Ningún registro coincide con estos filtros.' : textoVacio} />
@@ -124,11 +129,11 @@ export default function Tabla({
       {paginas > 1 && !cargando && visibles.length > 0 && (
         <div className="paginacion">
           <button type="button" className="btn btn-secundario" disabled={paginaSegura <= 1} onClick={() => setPagina(paginaSegura - 1)}>
-            ← Anterior
+            <ChevronLeft size={16} aria-hidden="true" /> Anterior
           </button>
-          <span>Página {paginaSegura} de {paginas} · {filtradas.length} registros</span>
+          <span>Página {paginaSegura} de {paginas} ({filtradas.length} registros)</span>
           <button type="button" className="btn btn-secundario" disabled={paginaSegura >= paginas} onClick={() => setPagina(paginaSegura + 1)}>
-            Siguiente →
+            Siguiente <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       )}

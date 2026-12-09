@@ -3,28 +3,29 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
 import { ROLES } from '../format.js'
 import { EVENTO_CARRITO, unidadesCarrito } from '../carrito.js'
+import { Boxes, Building2, ChartColumn, ClipboardList, House, Layers, LayoutDashboard, LogOut, Menu, Package, PawPrint, ReceiptText, RefreshCw, ShoppingCart, Store, Truck, UserPlus, Warehouse } from 'lucide-react'
 import MenuLateral, { GrupoMenu, usePantallaPequena } from './MenuLateral.jsx'
 
 // Preferencia de interfaz de este navegador (abierto o cerrado en escritorio); no guarda datos personales
 const CLAVE_MENU = 'vetstock.menuLateral'
 
 const PORTAL = [
-  { to: '/inicio', texto: 'Inicio', soloClientes: true },
-  { to: '/catalogo', texto: 'Catálogo' },
-  { to: '/mis-pedidos', texto: 'Mis pedidos' },
+  { to: '/inicio', Icono: House, texto: 'Inicio', soloClientes: true },
+  { to: '/catalogo', Icono: Store, texto: 'Catálogo' },
+  { to: '/mis-pedidos', Icono: ClipboardList, texto: 'Mis pedidos' },
 ]
 const ADMINISTRACION = [
-  { to: '/admin', texto: 'Resumen' },
-  { to: '/admin/productos', texto: 'Productos' },
-  { to: '/admin/stock', texto: 'Stock' },
-  { to: '/admin/clinicas', texto: 'Clínicas' },
-  { to: '/admin/solicitudes', texto: 'Solicitudes de alta' },
-  { to: '/admin/pedidos', texto: 'Pedidos' },
-  { to: '/admin/bultos', texto: 'Bultos' },
-  { to: '/admin/palets', texto: 'Palets' },
-  { to: '/admin/destinos', texto: 'Salidas' },
-  { to: '/admin/informes', texto: 'Informes' },
-  { to: '/admin/odoo', texto: 'Odoo' },
+  { to: '/admin', Icono: LayoutDashboard, texto: 'Resumen' },
+  { to: '/admin/productos', Icono: Boxes, texto: 'Productos' },
+  { to: '/admin/stock', Icono: Warehouse, texto: 'Stock' },
+  { to: '/admin/clinicas', Icono: Building2, texto: 'Clínicas' },
+  { to: '/admin/solicitudes', Icono: UserPlus, texto: 'Solicitudes de alta' },
+  { to: '/admin/pedidos', Icono: ReceiptText, texto: 'Pedidos' },
+  { to: '/admin/bultos', Icono: Package, texto: 'Bultos' },
+  { to: '/admin/palets', Icono: Layers, texto: 'Palets' },
+  { to: '/admin/destinos', Icono: Truck, texto: 'Salidas' },
+  { to: '/admin/informes', Icono: ChartColumn, texto: 'Informes' },
+  { to: '/admin/odoo', Icono: RefreshCw, texto: 'Odoo' },
 ]
 
 function leerPreferencia() {
@@ -35,12 +36,16 @@ function leerPreferencia() {
   }
 }
 
+function iniciales(nombre) {
+  return String(nombre).split(/[s.]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('')
+}
+
 function Enlaces({ lista }) {
   // end en /admin: «Resumen» solo se marca en su propia ruta y no en /admin/pedidos, etc.
   return lista.map((e) => (
     <li key={e.to}>
       <NavLink to={e.to} end={e.to === '/admin'} className={({ isActive }) => 'lateral-enlace' + (isActive ? ' activo' : '')}>
-        {e.texto}
+        <e.Icono size={18} aria-hidden="true" /> {e.texto}
       </NavLink>
     </li>
   ))
@@ -60,9 +65,9 @@ function AccesoCarrito() {
   const etiqueta = unidades === 0 ? 'Carrito vacío' : `Carrito: ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}`
   return (
     <NavLink to="/carrito" className={({ isActive }) => 'carrito-acceso' + (isActive ? ' activo' : '')} aria-label={etiqueta} title={etiqueta}>
-      <span aria-hidden="true">🛒</span>
+      <ShoppingCart size={18} aria-hidden="true" />
       <span className="carrito-acceso-texto">Carrito</span>
-      <span className="carrito-contador" aria-hidden="true">{unidades}</span>
+      <span className="carrito-contador" data-vacio={unidades === 0} aria-hidden="true">{unidades}</span>
     </NavLink>
   )
 }
@@ -106,25 +111,25 @@ export default function Layout() {
         <div className="cabecera-interior">
           {usuario && (
             <button ref={boton} type="button" className="menu-boton" aria-expanded={abierto} aria-controls="menu-lateral" onClick={alternar}>
-              <span aria-hidden="true">☰</span> <span className="menu-boton-texto">Menú</span>
+              <Menu size={20} aria-hidden="true" /> <span className="solo-lector">Menú</span>
             </button>
           )}
           <NavLink to="/portal" className="marca">
-            <span aria-hidden="true">🐾</span> VetStock <span className="marca-suave">Manager</span>
+            <span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock <span className="marca-suave">Manager</span>
           </NavLink>
 
           <div className="cabecera-derecha">
             {usuario && (
               <>
                 <span className="usuario-info">
-                  <strong>{usuario.nombreCompleto || usuario.username}</strong>
-                  <small>
-                    {ROLES[usuario.rol] || usuario.rol}
-                    {usuario.clinicaNombre ? ` · ${usuario.clinicaNombre}` : ''}
-                  </small>
+                  <span className="usuario-textos">
+                    <strong>{usuario.nombreCompleto || usuario.username}</strong>
+                    <small>{ROLES[usuario.rol] || usuario.rol}{usuario.clinicaNombre ? `, ${usuario.clinicaNombre}` : ''}</small>
+                  </span>
+                  <span className="avatar" aria-hidden="true">{iniciales(usuario.nombreCompleto || usuario.username)}</span>
                 </span>
                 <AccesoCarrito />
-                <button type="button" className="btn btn-secundario" onClick={salir}>Salir</button>
+                <button type="button" className="btn btn-fantasma" onClick={salir}><LogOut size={17} aria-hidden="true" /> <span className="boton-salir-texto">Salir</span></button>
               </>
             )}
           </div>
@@ -159,7 +164,7 @@ export default function Layout() {
             <Outlet />
           </main>
           <footer className="pie">
-            VetStock Manager · Proyecto académico de 2º DAM · Pasarela de pago simulada, sin cobros reales
+            VetStock Manager, proyecto académico de 2.º DAM. La pasarela de pago es simulada y no hace cobros reales.
           </footer>
         </div>
       </div>

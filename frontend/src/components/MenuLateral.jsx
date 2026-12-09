@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, X } from 'lucide-react'
 
 const CONSULTA_PEQUENA = '(max-width: 860px)'
 
@@ -25,7 +26,7 @@ export function GrupoMenu({ id, titulo, contieneActiva, children }) {
       <button type="button" className="lateral-grupo-titulo" aria-expanded={abierto} aria-controls={id}
         onClick={() => setAbierto((v) => !v)}>
         <span>{titulo}</span>
-        <span aria-hidden="true">{abierto ? '▾' : '▸'}</span>
+        <ChevronDown size={16} aria-hidden="true" />
       </button>
       <ul id={id} className="lateral-lista" hidden={!abierto}>{children}</ul>
     </div>
@@ -69,7 +70,7 @@ export default function MenuLateral({ id, etiqueta, abierto, superpuesto, onCerr
         className={'lateral' + (superpuesto ? ' lateral-superpuesto' : '')}>
         {superpuesto && (
           <button type="button" className="lateral-cerrar" onClick={cerrarYVolver}>
-            <span aria-hidden="true">✕</span> Cerrar menú
+            <X size={17} aria-hidden="true" /> Cerrar menú
           </button>
         )}
         {children}

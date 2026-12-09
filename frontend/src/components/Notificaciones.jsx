@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CircleCheck, TriangleAlert, X } from 'lucide-react'
 
 /**
  * Notificaciones breves («toasts») para toda la aplicación, sin librerías.
@@ -50,7 +51,7 @@ function Notificacion({ datos, onCerrar }) {
 
   return (
     <div className={`notificacion notificacion-${tipo}`} role={tipo === 'error' ? 'alert' : 'status'}>
-      <span className="notificacion-icono" aria-hidden="true">{tipo === 'error' ? '⚠️' : '✔️'}</span>
+      <span className="notificacion-icono" aria-hidden="true">{tipo === 'error' ? <TriangleAlert size={18} /> : <CircleCheck size={18} />}</span>
       <p className="notificacion-texto">{texto}</p>
       <div className="notificacion-acciones">
         {enlace && (
@@ -59,7 +60,7 @@ function Notificacion({ datos, onCerrar }) {
           </Link>
         )}
         <button type="button" className="notificacion-cerrar" onClick={() => onCerrar(id)} aria-label="Cerrar aviso">
-          ×
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

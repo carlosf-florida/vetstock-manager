@@ -133,3 +133,21 @@ Detalle en `docs/solicitudes-alta.md`.
 | `GET /api/solicitudes-alta/{id}/documento` | ADMIN | Imagen del documento vigente (`no-store`, `nosniff`) |
 | `POST /api/solicitudes-alta/{id}/documento` | ADMIN | Sustituye el documento (multipart `documento`); conserva el anterior y reinicia su revisión |
 | `POST /api/solicitudes-alta/{id}/activacion` | ADMIN | Genera el enlace; el token solo se devuelve en esta respuesta |
+
+## Asistente VetStock (sin IA)
+
+Preguntas guiadas con respuestas calculadas en el servidor a partir de los datos reales. No usa
+inteligencia artificial: el texto sale de plantillas fijas y las cifras de consultas a la base de
+datos con las mismas reglas que el resto de la aplicación (`AutorizacionPedido`).
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `GET /api/asistente/preguntas` | Cualquier usuario con sesión | Preguntas disponibles para su rol: `[{id, texto, tipo: DATOS\|GUIA}]` |
+| `GET /api/asistente/respuestas/{id}` | Cualquier usuario con sesión | `{pregunta, resumen, elementos:[{titulo, detalle, enlace}], total, verTodo:{texto,a}\|null}`. Hasta 10 elementos; `total` dice cuántos hay |
+
+- Una pregunta de otro rol o inexistente responde **404** (no se revela que existe); sin sesión, 401.
+- Clínica (veterinario y auxiliar): solo pedidos de su clínica, enlaces a `/pedidos/{id}` y nunca
+  logística interna (salidas, bultos, palets). El veterinario ve «¿Qué pedidos esperan mi firma?»
+  (solo los asignados a él); el auxiliar, los que esperan la firma del veterinario.
+- Administración: todas las clínicas, listos para preparar, pagados sin firma válida, stock crítico,
+  palets que ya se pueden expedir y pedidos pendientes de enviar a Odoo.

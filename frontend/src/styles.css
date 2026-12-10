@@ -1007,3 +1007,21 @@ input[type="radio"]:focus-visible,
   .hoja-carga-firmas.solo-imprimir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
   .hoja-carga-firmas span { border-top: 1px solid #000; padding-top: 4px; font-size: 9pt; font-weight: 400; }
 }
+
+/* ----- Asistente VetStock ----- */
+.asistente { display: grid; gap: 0.7rem; padding-bottom: 1rem; }
+.asistente-grupo h3 { font-size: 0.9rem; color: var(--texto-suave); margin: 0.6rem 0 0.4rem; font-weight: 650; }
+.asistente-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.asistente-elemento {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.65rem 0.8rem; border: 1px solid var(--linea); border-radius: var(--radio-control);
+  background: var(--superficie); color: var(--texto); text-align: left; font: inherit; text-decoration: none;
+}
+button.asistente-elemento { cursor: pointer; }
+button.asistente-elemento:hover:not(:disabled), a.asistente-elemento:hover { border-color: var(--tinta); background: var(--tinta-100); }
+.asistente-elemento > span { display: grid; gap: 0.1rem; min-width: 0; }
+.asistente-elemento small { color: var(--texto-suave); font-size: 0.84rem; }
+.asistente-elemento svg { flex: none; color: var(--texto-suave); }
+.asistente-volver { background: none; border: 0; padding: 0; cursor: pointer; justify-self: start; }
+.asistente-pregunta { margin: 0.2rem 0 0; font-weight: 700; color: var(--tinta-900); }
+.asistente-resumen { margin: 0; padding: 0.7rem 0.85rem; background: var(--lienzo); border-radius: var(--radio-control); }

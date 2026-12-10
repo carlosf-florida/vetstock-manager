@@ -6,6 +6,7 @@ import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO, unidadesCarrito } from '../carrit
 import CarritoCajon from './CarritoCajon.jsx'
 import { Boxes, Building2, ChartColumn, ClipboardList, House, Layers, LayoutDashboard, LogOut, Menu, Package, PawPrint, ReceiptText, RefreshCw, ShoppingCart, Store, Truck, UserPlus, Users, Warehouse } from 'lucide-react'
 import MenuLateral, { GrupoMenu, usePantallaPequena } from './MenuLateral.jsx'
+import Asistente from './Asistente.jsx'
 
 // Preferencia de interfaz de este navegador (abierto o cerrado en escritorio); no guarda datos personales
 const CLAVE_MENU = 'vetstock.menuLateral'
@@ -144,6 +145,7 @@ export default function Layout() {
                   </span>
                   <span className="avatar" aria-hidden="true">{iniciales(usuario.nombreCompleto || usuario.username)}</span>
                 </span>
+                <Asistente />
                 <AccesoCarrito />
                 <button type="button" className="btn btn-fantasma" onClick={salir}><LogOut size={17} aria-hidden="true" /> <span className="boton-salir-texto">Salir</span></button>
               </>

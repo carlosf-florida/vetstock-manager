@@ -103,5 +103,5 @@ lo confirma una persona, y el sistema solo lo permite si se cumplen las reglas.�
 
 - *¿Qué pasa si Odoo está caído?* → El cambio se guarda en VetStock, el pedido queda «pendiente de sincronizar» con el error visible y se reintenta con «Actualizar en Odoo». No se duplican pedidos porque la referencia es siempre `VSM-{id}`.
 - *¿Se puede editar en Odoo?* → Los campos de VetStock son de solo lectura: la fuente de los datos es VetStock.
-- *¿Hay un agente de IA?* → No. Son reglas fijas y deterministas.
+- *¿Hay un agente de IA?* → No. Son reglas fijas y deterministas. El «Asistente VetStock» de la cabecera tampoco es IA: ofrece preguntas guiadas según el rol y cada respuesta es una consulta real con los permisos de quien pregunta (`AsistenteService`).
 - *¿Cómo está organizado el backend?* → En capas: controladores, servicios y repositorios, con adaptadores para pagos y Odoo (`guia-del-proyecto.md`).

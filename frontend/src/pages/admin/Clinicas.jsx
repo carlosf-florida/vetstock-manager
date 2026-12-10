@@ -1,7 +1,23 @@
 import { useEffect, useState } from 'react'
+import { Building2, Pencil, Power } from 'lucide-react'
 import { api } from '../../api.js'
 import Tabla from '../../components/Tabla.jsx'
 import { ErrorBox, Spinner } from '../../components/Spinner.jsx'
+import { Confirmacion, Modal } from '../../components/ui/Superpuesto.jsx'
+import { useNotificaciones } from '../../components/Notificaciones.jsx'
+
+// Límites de la tabla clinicas (los comprueba también el servidor)
+const MAX = { nombre: 100, direccion: 150, telefono: 20 }
+
+/** Errores de validación del formulario de clínica (alta y edición). */
+function validarClinica(form) {
+  const errs = {}
+  if (!form.nombre.trim()) errs.nombre = 'El nombre de la clínica es obligatorio.'
+  else if (form.nombre.trim().length > MAX.nombre) errs.nombre = `Máximo ${MAX.nombre} caracteres.`
+  if (form.direccion.trim().length > MAX.direccion) errs.direccion = `Máximo ${MAX.direccion} caracteres.`
+  if (form.telefono.trim() && !/^[+0-9 ()-]{6,20}$/.test(form.telefono.trim())) errs.telefono = 'Usa solo números, espacios, +, ( ) y guiones (6 a 20).'
+  return errs
+}
 
 function FormularioClinica({ onCreada }) {
   const [form, setForm] = useState({ nombre: '', direccion: '', telefono: '' })
@@ -11,14 +27,13 @@ function FormularioClinica({ onCreada }) {
 
   async function enviar(e) {
     e.preventDefault()
-    const errs = {}
-    if (!form.nombre.trim()) errs.nombre = 'El nombre de la clínica es obligatorio.'
+    const errs = validarClinica(form)
     setErrores(errs)
     if (Object.keys(errs).length) return
     setGuardando(true)
     setError(null)
     try {
-      await api.post('/api/clinicas', { ...form, nombre: form.nombre.trim() })
+      await api.post('/api/clinicas', { nombre: form.nombre.trim(), direccion: form.direccion.trim(), telefono: form.telefono.trim() })
       setForm({ nombre: '', direccion: '', telefono: '' })
       onCreada()
     } catch (err) {
@@ -34,21 +49,93 @@ function FormularioClinica({ onCreada }) {
       <div className="campo-trio">
         <label className="campo">
           <span>Nombre *</span>
-          <input className="input" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+          <input className="input" value={form.nombre} maxLength={MAX.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
           {errores.nombre && <small className="error-campo">{errores.nombre}</small>}
         </label>
         <label className="campo">
           <span>Dirección</span>
-          <input className="input" value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} />
+          <input className="input" value={form.direccion} maxLength={MAX.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} />
+          {errores.direccion && <small className="error-campo">{errores.direccion}</small>}
         </label>
         <label className="campo">
           <span>Teléfono</span>
-          <input className="input" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
+          <input className="input" type="tel" value={form.telefono} maxLength={MAX.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} />
+          {errores.telefono && <small className="error-campo">{errores.telefono}</small>}
         </label>
       </div>
       <ErrorBox mensaje={error} />
       <button type="submit" className="btn btn-primario" disabled={guardando}>{guardando ? 'Creando…' : 'Crear clínica'}</button>
     </form>
+  )
+}
+
+function EditarClinica({ clinica, onCerrar, onGuardada }) {
+  const [form, setForm] = useState({ nombre: '', direccion: '', telefono: '' })
+  const [errores, setErrores] = useState({})
+  const [error, setError] = useState(null)
+  const [guardando, setGuardando] = useState(false)
+
+  useEffect(() => {
+    if (!clinica) return
+    setForm({ nombre: clinica.nombre || '', direccion: clinica.direccion || '', telefono: clinica.telefono || '' })
+    setErrores({})
+    setError(null)
+  }, [clinica])
+
+  async function guardar(e) {
+    e.preventDefault()
+    const errs = validarClinica(form)
+    setErrores(errs)
+    if (Object.keys(errs).length) return
+    setGuardando(true)
+    setError(null)
+    try {
+      const guardada = await api.put(`/api/clinicas/${clinica.id}`, {
+        nombre: form.nombre.trim(), direccion: form.direccion.trim(), telefono: form.telefono.trim(),
+      })
+      onGuardada(guardada || clinica)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const set = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+
+  return (
+    <Modal abierto={Boolean(clinica)} titulo={`Editar ${clinica?.nombre || ''}`} onCerrar={onCerrar}
+      pie={(
+        <>
+          <button type="button" className="btn btn-secundario" onClick={onCerrar} disabled={guardando}>Cancelar</button>
+          <button type="submit" form="form-clinica" className="btn btn-primario" disabled={guardando} data-autofoco>
+            {guardando ? 'Guardando…' : 'Guardar cambios'}
+          </button>
+        </>
+      )}>
+      <form id="form-clinica" onSubmit={guardar} noValidate>
+        <ErrorBox mensaje={error} />
+        <label className="campo">
+          <span>Nombre *</span>
+          <input className="input" value={form.nombre} maxLength={MAX.nombre} onChange={set('nombre')} />
+          {errores.nombre && <small className="error-campo">{errores.nombre}</small>}
+        </label>
+        <label className="campo">
+          <span>Dirección</span>
+          <input className="input" value={form.direccion} maxLength={MAX.direccion} onChange={set('direccion')} />
+          {errores.direccion && <small className="error-campo">{errores.direccion}</small>}
+        </label>
+        <label className="campo">
+          <span>Teléfono</span>
+          <input className="input" type="tel" value={form.telefono} maxLength={MAX.telefono} onChange={set('telefono')} />
+          {errores.telefono && <small className="error-campo">{errores.telefono}</small>}
+        </label>
+        <p className="texto-suave">
+          Los pedidos ya creados conservan su clínica. En Odoo se actualiza el mismo contacto la próxima vez
+          que se envíe un pedido o se sincronicen los clientes.
+        </p>
+      </form>
+    </Modal>
   )
 }
 
@@ -152,6 +239,26 @@ export default function AdminClinicas() {
   const [salidas, setSalidas] = useState([])
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(true)
+  const [editando, setEditando] = useState(null)
+  const [cambiando, setCambiando] = useState(null)
+  const [ocupado, setOcupado] = useState(false)
+  const { notificar } = useNotificaciones()
+
+  async function cambiarActiva() {
+    const c = cambiando
+    setOcupado(true)
+    try {
+      await api.patch(`/api/clinicas/${c.id}/activa`, { activa: !c.activa })
+      notificar({ texto: c.activa ? `${c.nombre} desactivada: ya no puede crear ni enviar pedidos.` : `${c.nombre} reactivada.` })
+      setCambiando(null)
+      cargarTodo()
+    } catch (err) {
+      notificar({ tipo: 'error', texto: err.message })
+      setCambiando(null)
+    } finally {
+      setOcupado(false)
+    }
+  }
 
   async function cargarTodo() {
     setCargando(true)
@@ -244,8 +351,22 @@ export default function AdminClinicas() {
                     </select>
                   ) },
                   { key: 'activa', label: 'Estado', render: (c) => c.activa === false
-                    ? <span className="etiqueta est-cancelado">Inactiva</span>
-                    : <span className="etiqueta est-expedido">Activa</span> },
+                    ? <span className="etiqueta est-neutro">Desactivada</span>
+                    : <span className="etiqueta est-pago-confirmado">Activa</span> },
+                  { key: 'acciones', label: 'Acciones', render: (c) => (
+                    <span className="acciones-celda">
+                      <button type="button" className="btn btn-mini btn-secundario" onClick={() => setEditando(c)}
+                        aria-label={`Editar ${c.nombre}`}>
+                        <Pencil size={14} aria-hidden="true" /> Editar
+                      </button>
+                      <button type="button" className={'btn btn-mini ' + (c.activa ? 'btn-peligro' : 'btn-secundario')}
+                        onClick={() => setCambiando(c)} aria-label={`${c.activa ? 'Desactivar' : 'Reactivar'} ${c.nombre}`}>
+                        {c.activa
+                          ? <><Power size={14} aria-hidden="true" /> Desactivar</>
+                          : <><Building2 size={14} aria-hidden="true" /> Reactivar</>}
+                      </button>
+                    </span>
+                  ) },
                 ]}
                 filas={clinicas || []}
                 claveFila={(c) => c.id}
@@ -293,6 +414,22 @@ export default function AdminClinicas() {
           </div>
         </>
       )}
+
+      <EditarClinica clinica={editando} onCerrar={() => setEditando(null)}
+        onGuardada={(c) => { setEditando(null); notificar({ texto: `Datos de ${c.nombre} guardados.` }); cargarTodo() }} />
+
+      <Confirmacion
+        abierto={Boolean(cambiando)}
+        titulo={cambiando?.activa ? `Desactivar ${cambiando?.nombre}` : `Reactivar ${cambiando?.nombre}`}
+        texto={cambiando?.activa
+          ? 'No podrá crear pedidos ni enviarlos a firma. Sus cuentas siguen entrando para consultar el historial, y los pedidos ya firmados o pagados se preparan y expiden con normalidad. No se borra nada.'
+          : 'Podrá volver a crear pedidos y enviarlos a firma.'}
+        accion={cambiando?.activa ? 'Desactivar clínica' : 'Reactivar clínica'}
+        peligro={Boolean(cambiando?.activa)}
+        ocupado={ocupado}
+        onConfirmar={cambiarActiva}
+        onCerrar={() => setCambiando(null)}
+      />
     </section>
   )
 }

@@ -20,7 +20,7 @@ Variables opcionales para la base de pruebas: `TEST_DB_URL`, `TEST_DB_USER`, `TE
 ### Última ejecución registrada
 
 - Fecha: 10 de diciembre de 2026 · Windows 11 · MySQL 8.4 (Docker).
-- Resultado: **135 pruebas, 0 fallos, 0 errores, 0 omitidas**.
+- Resultado: **141 pruebas, 0 fallos, 0 errores, 0 omitidas**.
 - Una ejecución anterior el mismo día dio 2 errores de conexión con MySQL porque se reconstruyó el
   contenedor del backend a la vez; repetida sin tocar Docker, todo correcto. No era un fallo del código.
 - Historial: 122 pruebas el 9 de noviembre de 2026; 132 tras pasar Odoo a segundo plano.

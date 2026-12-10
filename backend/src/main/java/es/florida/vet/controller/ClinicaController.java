@@ -6,12 +6,14 @@ import es.florida.vet.dto.ClinicaRequest;
 import es.florida.vet.dto.ClinicaResponse;
 import es.florida.vet.dto.VeterinarioRequest;
 import es.florida.vet.dto.VeterinarioResponse;
+import es.florida.vet.exception.ReglaNegocioException;
 import es.florida.vet.dto.ResponsableClinicaRequest;
 import es.florida.vet.service.ClinicaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /** Clínicas y cuentas de clientes. Solo ADMIN (lo protege SecurityConfig). */
 @RestController
@@ -42,6 +45,21 @@ public class ClinicaController {
     @ResponseStatus(HttpStatus.CREATED)
     public ClinicaResponse crearClinica(@Valid @RequestBody ClinicaRequest datos) {
         return clinicaService.crearClinica(datos);
+    }
+
+    @PutMapping("/clinicas/{id}")
+    public ClinicaResponse editarClinica(@PathVariable Long id, @Valid @RequestBody ClinicaRequest datos) {
+        return clinicaService.editarClinica(id, datos);
+    }
+
+    /** Cuerpo: {"activa": true|false}. Desactivar no borra nada (ver ClinicaService.cambiarActiva). */
+    @PatchMapping("/clinicas/{id}/activa")
+    public ClinicaResponse cambiarActiva(@PathVariable Long id, @RequestBody Map<String, Boolean> cuerpo) {
+        Boolean activa = cuerpo == null ? null : cuerpo.get("activa");
+        if (activa == null) {
+            throw new ReglaNegocioException("Indica si la clínica queda activa o no");
+        }
+        return clinicaService.cambiarActiva(id, activa);
     }
 
     /** Salida de expedición habitual. Cuerpo: {"destinoId": 3} o {"destinoId": null} para quitarla. */

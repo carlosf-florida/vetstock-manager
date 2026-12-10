@@ -69,11 +69,11 @@ usuario limitado al stock, repetir pedido, firma del veterinario asignado, pago 
 demostración con confirmación automática, preparación, bultos, palets (con cierre al
 expedir), expedición, hoja de carga por salida, documentos PDF, caducidad de reservas,
 informes, resumen de administración con gráficos, edición y desactivación de usuarios
-(sin borrado), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
+y de clínicas (sin borrado), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
 
 **Pendiente o limitado** (detalle en [docs/pendientes.md](docs/pendientes.md)):
 la pasarela es simulada (sin Redsys/Bizum reales), la firma no tiene validez legal,
-no hay edición ni baja de clínicas, Power BI tiene las vistas preparadas pero no
+Power BI tiene las vistas preparadas pero no
 un informe conectado, y la firma con el dedo no se ha probado en un móvil real.
 
 ## Pruebas
@@ -83,7 +83,7 @@ cd backend
 .\mvnw.cmd test
 ```
 
-135 pruebas automáticas (unitarias + integración contra MySQL real en la base
+141 pruebas automáticas (unitarias + integración contra MySQL real en la base
 `vetstock_test`), todas correctas en la última ejecución (10 de diciembre de 2026). Resultados y guía manual: [docs/pruebas.md](docs/pruebas.md).
 
 ## Documentación

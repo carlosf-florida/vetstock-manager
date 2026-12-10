@@ -25,6 +25,8 @@ HTTP: `200` OK · `201` creado · `400` regla de negocio/datos inválidos · `40
 ## Clínicas y cuentas
 
 - `GET /api/clinicas` y `POST /api/clinicas` `{nombre,direccion,telefono}`: ADMIN.
+- `PUT /api/clinicas/{id}` `{nombre,direccion,telefono}`: ADMIN; el nombre sigue siendo único. En Odoo se actualiza el mismo contacto en el siguiente envío.
+- `PATCH /api/clinicas/{id}/activa` `{activa}`: ADMIN. Desactivada, la clínica no crea pedidos ni los envía a firma (400); sus cuentas siguen entrando y los pedidos ya firmados o pagados continúan.
 - `PUT /api/clinicas/{id}/responsable` `{veterinarioId}`: ADMIN; el veterinario debe pertenecer a la clínica.
 - `GET /api/veterinarios`: ADMIN ve todos; el cliente autenticado ve los de su clínica.
 - `POST /api/veterinarios` `{username,password,nombreCompleto,clinicaId,numeroColegiado,telefono}`: ADMIN.

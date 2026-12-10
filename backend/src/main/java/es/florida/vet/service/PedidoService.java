@@ -62,6 +62,7 @@ import java.util.Set;
 public class PedidoService {
 
     private static final int MAX_BYTES_FIRMA = 5 * 1024 * 1024;   // 5 MB
+    static final String CLINICA_DESACTIVADA = "La clínica está desactivada: no puede crear pedidos ni enviarlos a firma. Contacta con la distribuidora";
 
     private final PedidoRepository pedidoRepository;
     private final ProductoRepository productoRepository;
@@ -220,7 +221,7 @@ public class PedidoService {
         }
 
         if (!firmante.getClinica().isActiva()) {
-            throw new ReglaNegocioException("La clínica no está activa");
+            throw new ReglaNegocioException(CLINICA_DESACTIVADA);
         }
 
         Pedido pedido = new Pedido(firmante.getClinica(), firmante, usuario);
@@ -275,6 +276,9 @@ public class PedidoService {
         Pedido pedido = buscarPedido(id);
         comprobarAccesoAClinica(pedido, username, esAdmin);
         comprobarTransicion(pedido, EstadoPedido.PENDIENTE_FIRMA);
+        if (!pedido.getClinica().isActiva()) {
+            throw new ReglaNegocioException(CLINICA_DESACTIVADA);
+        }
 
         // Reserva atómica: si una línea falla, la transacción entera se deshace
         for (LineaPedido linea : pedido.getLineas()) {

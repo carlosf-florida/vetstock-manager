@@ -66,6 +66,8 @@ export default function ListadoPorSalida({ pedidos, cargando }) {
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
+                  {/* Solo en papel: se repite en cada página para saber de qué salida es una hoja suelta */}
+                  <tr className="hoja-carga-repite"><th colSpan={7}>Salida {s} · {deLaSalida.length} {deLaSalida.length === 1 ? 'pedido' : 'pedidos'} · impresa el {impreso}</th></tr>
                   <tr><th>Pedido</th><th>Clínica</th><th>Dirección de entrega</th><th>Estado</th><th className="num">Bultos</th><th className="num">Peso</th><th>Cargado</th></tr>
                 </thead>
                 <tbody>

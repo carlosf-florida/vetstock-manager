@@ -75,6 +75,44 @@ public class ClinicaService {
         return clinicaRepository.save(new Clinica(nombre, direccion, telefono));
     }
 
+    /**
+     * Cambia nombre, dirección y teléfono. El nombre sigue siendo único. En Odoo se actualiza el
+     * mismo contacto (mismo ID) la próxima vez que se envíe un pedido o se sincronicen los clientes.
+     */
+    @Transactional
+    public ClinicaResponse editarClinica(Long clinicaId, ClinicaRequest datos) {
+        Clinica clinica = buscarClinica(clinicaId);
+        String nombre = datos.nombre().trim();
+        clinicaRepository.findFirstByNombreIgnoreCase(nombre)
+                .filter(otra -> !otra.getId().equals(clinicaId))
+                .ifPresent(otra -> { throw new ReglaNegocioException("Ya existe una clínica con ese nombre"); });
+        clinica.setNombre(nombre);
+        clinica.setDireccion(textoOpcional(datos.direccion()));
+        clinica.setTelefono(textoOpcional(datos.telefono()));
+        return ClinicaResponse.desde(clinicaRepository.save(clinica));
+    }
+
+    /**
+     * Desactivar no borra nada: la clínica no puede crear pedidos ni enviarlos a firma, pero sus
+     * cuentas siguen entrando para consultar el historial, y los pedidos ya firmados o pagados
+     * se terminan de preparar y expedir con normalidad.
+     */
+    @Transactional
+    public ClinicaResponse cambiarActiva(Long clinicaId, boolean activa) {
+        Clinica clinica = buscarClinica(clinicaId);
+        clinica.setActiva(activa);
+        return ClinicaResponse.desde(clinicaRepository.save(clinica));
+    }
+
+    private Clinica buscarClinica(Long clinicaId) {
+        return clinicaRepository.findById(clinicaId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("La clínica no existe"));
+    }
+
+    private static String textoOpcional(String texto) {
+        return (texto == null || texto.isBlank()) ? null : texto.trim();
+    }
+
     @Transactional
     public ClinicaResponse asignarResponsable(Long clinicaId, Long veterinarioId) {
         Clinica clinica = clinicaRepository.findById(clinicaId)

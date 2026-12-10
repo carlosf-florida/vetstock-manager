@@ -76,9 +76,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/productos/**").hasRole("ADMIN")
                 .requestMatchers("/api/stock/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/clinicas/**", "/api/veterinarios/**", "/api/auxiliares/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/clinicas/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/clinicas/**", "/api/auxiliares/**").hasRole("ADMIN")
+                // Clínicas: todo (leer, crear, editar, activar o desactivar) es de administración, con cualquier método
+                .requestMatchers("/api/clinicas", "/api/clinicas/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/veterinarios/**", "/api/auxiliares/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/auxiliares/**").hasRole("ADMIN")
                 // Estados internos y logística: solo el almacén
                 .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/iniciar-preparacion",
                         "/api/pedidos/*/preparar", "/api/pedidos/*/expedir").hasRole("ADMIN")

@@ -2,8 +2,12 @@ package es.florida.vet.integracion;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import es.florida.vet.config.AsyncConfig;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -47,6 +51,24 @@ abstract class IntegracionBase {
 
     protected final ObjectMapper mapper = new ObjectMapper();
 
+    @Autowired
+    @Qualifier(AsyncConfig.EJECUTOR_ODOO)
+    private ThreadPoolTaskExecutor enviosOdoo;
+
+    /**
+     * Los envíos a Odoo van en otro hilo después del commit. Si una prueba terminara con alguno
+     * pendiente, se ejecutaría mientras la siguiente clase recarga el esquema y dejaría en el
+     * registro errores de «Table ... doesn't exist» que no son reales. Se espera, como mucho 10 s.
+     */
+    @AfterEach
+    void esperarEnviosAOdoo() throws InterruptedException {
+        var cola = enviosOdoo.getThreadPoolExecutor();
+        long limite = System.currentTimeMillis() + 10_000;
+        while ((cola.getActiveCount() > 0 || !cola.getQueue().isEmpty()) && System.currentTimeMillis() < limite) {
+            Thread.sleep(20);
+        }
+    }
+
     @BeforeAll
     static void prepararBaseDeDatos() {
         assumeTrue(BaseDatosPruebas.disponible(), "MySQL no disponible en " + BaseDatosPruebas.URL);
@@ -64,6 +86,9 @@ abstract class IntegracionBase {
         registro.add("vetstock.reservas.revision-ms", () -> "86400000");
         // El reintento periódico de Odoo también se lanza a mano en su prueba
         registro.add("vetstock.odoo.reintento-ms", () -> "86400000");
+        // Y el envío de solicitudes de alta: si saltara solo (a los 60 s) mientras otra clase de
+        // prueba recarga el esquema, fallaría con «Table ... doesn't exist» en el registro
+        registro.add("vetstock.solicitudes.revision-ms", () -> "86400000");
     }
 
     // ----- Sesión -----

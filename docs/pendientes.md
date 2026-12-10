@@ -7,12 +7,11 @@ Actualizado el 10 de diciembre de 2026. Entrega: finales de febrero de 2027.
 | Prioridad | Tarea |
 |---|---|
 | Alta | Probar la firma con el dedo en un móvil o tableta real |
-| Alta | Imprimir en papel la hoja de carga por salida y revisar los saltos de página (solo se ha visto en pantalla) |
+| Media | Imprimir en papel la hoja de carga por salida. Los saltos de página ya se han revisado en PDF con el motor de impresión de Chromium (3 salidas, una de 40 pedidos en 3 hojas): cada salida empieza en hoja nueva y la cabecera se repite |
 | Media | Probar en vivo «Expedir palet» con pedidos reales (cubierto por la prueba automática; los palets locales están vacíos) |
 | Media | Probar en un móvil real el panel del Asistente y la cabecera compacta (solo con el modo responsive a 375 px) |
 | Alta | Comprobar la importación en IntelliJ (ver `instalacion-windows.md`, apartado 7) |
 | Alta | Ensayar el guion de defensa con los datos recién cargados |
-| Media | Edición y baja (desactivación) de clínicas en administración (la de usuarios ya está en la página Usuarios) |
 | Media | Informe Power BI en Desktop sobre las vistas, si hay acceso a Power BI |
 | Media | Definir la regla para productos cuya unidad pesa más de 25 kg (ahora solo se avisa) |
 | Baja | Página de detalle de producto (no existe; la tarjeta del catálogo muestra los datos) |

@@ -861,7 +861,10 @@ input[type="radio"]:focus-visible,
   .tabla-scroll { overflow: visible; border: none; }
   .listado-salida { break-inside: avoid; margin-bottom: 12px; }
   .tabla th, .tabla td { padding: 0.25rem 0.4rem; border: 1px solid #777; }
-  .tabla th { background: #eee !important; color: #000; }
+  /* En pantalla la última fila no lleva borde y la cabecera es «sticky»; en papel, Chromium no dibuja
+     los bordes de las celdas sticky y la tabla quedaba abierta por abajo */
+  .tabla tr:last-child td { border-bottom: 1px solid #777; }
+  .tabla th { background: #eee !important; color: #000; position: static; }
   .etiqueta { border: 1px solid #777 !important; background: none !important; color: #000 !important; }
   a { color: inherit; text-decoration: none; }
 }
@@ -998,6 +1001,7 @@ input[type="radio"]:focus-visible,
 .hoja-carga-totales div { display: flex; flex-direction: column; }
 .hoja-carga-totales dt { font-size: 0.8rem; color: var(--texto-suave); }
 .hoja-carga-totales dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hoja-carga-repite { display: none; }
 @media print {
   .hoja-carga { break-after: page; break-inside: auto; }
   .hoja-carga:last-child { break-after: auto; }
@@ -1008,6 +1012,8 @@ input[type="radio"]:focus-visible,
   .hoja-carga-totales dd { font-size: 13pt; }
   .tabla thead { display: table-header-group; }
   .tabla tr { break-inside: avoid; }
+  .hoja-carga-repite { display: table-row; }
+  .tabla .hoja-carga-repite th { background: none !important; border: none; border-bottom: 1px solid #777; padding: 0 0 3px; font-size: 8pt; font-weight: 400; color: #000; }
   .hoja-carga-firmas.solo-imprimir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
   .hoja-carga-firmas span { border-top: 1px solid #000; padding-top: 4px; font-size: 9pt; font-weight: 400; }
 }

@@ -24,7 +24,7 @@ Estado: **Hecho** = implementado y probado (automático o manual, ver `pruebas.m
 | H-14 | Como administración, quiero buscar pedidos por número, clínica, fecha y estado | Media | Hecho |
 | H-15 | Como administración, quiero que las reservas sin pago caduquen | Media | Hecho (72 h) |
 | H-16 | Como administración, quiero gestionar productos, stock y movimientos | Media | Hecho |
-| H-17 | Como administración, quiero gestionar clínicas, veterinarios, auxiliares y responsables | Media | Parcial (falta editar o dar de baja usuarios) |
+| H-17 | Como administración, quiero gestionar clínicas, veterinarios, auxiliares y responsables | Media | Hecho (alta, edición y desactivación sin borrado de usuarios y clínicas) |
 | H-18 | Como administración, quiero informes con datos reales | Media | Hecho (gráficos propios en React) |
 | H-19 | Como dirección, quiero analizar los datos en Power BI | Baja | Parcial (vistas SQL listas; sin informe ni conexión comprobada) |
 | H-20 | Como administración, quiero sincronizar pedidos con el ERP | Baja | Existente y opcional (Odoo) |

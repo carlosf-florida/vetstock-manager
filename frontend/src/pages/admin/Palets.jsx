@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Truck } from 'lucide-react'
 import { api } from '../../api.js'
@@ -7,6 +7,9 @@ import { useNotificaciones } from '../../components/Notificaciones.jsx'
 import { ErrorBox, SinDatos } from '../../components/Spinner.jsx'
 import { EsqueletoTabla } from '../../components/ui/Esqueleto.jsx'
 import { Confirmacion } from '../../components/ui/Superpuesto.jsx'
+
+// La vista 3D (three.js) se descarga solo al abrir el contenido de un palet
+const Palet3D = lazy(() => import('../../components/tres/Palet3D.jsx'))
 
 /**
  * Qué impide cerrar un palet (misma regla que el servidor): estar vacío o tener pedidos sin expedir.
@@ -179,6 +182,10 @@ export default function AdminPalets() {
           {(detalle.bultos || []).length === 0 ? (
             <SinDatos mensaje="Este palet no tiene bultos todavía. Asígnalos desde la sección Bultos." />
           ) : (
+            <>
+            <Suspense fallback={<div className="vista3d-lienzo vista3d-cargando">Cargando vista 3D…</div>}>
+              <Palet3D bultos={detalle.bultos} />
+            </Suspense>
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
@@ -196,6 +203,7 @@ export default function AdminPalets() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       )}

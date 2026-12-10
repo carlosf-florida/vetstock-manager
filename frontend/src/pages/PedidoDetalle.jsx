@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
@@ -15,6 +15,9 @@ import CicloPedido from '../components/pedido/CicloPedido.jsx'
 import RepetirPedido from '../components/pedido/RepetirPedido.jsx'
 import { Confirmacion } from '../components/ui/Superpuesto.jsx'
 import { ArrowLeft } from 'lucide-react'
+
+// Vista 3D del pedido: three.js se descarga solo en esta página
+const Pedido3D = lazy(() => import('../components/tres/Pedido3D.jsx'))
 import {
   infoEstadoFirma,
   infoEstadoPago,
@@ -162,6 +165,12 @@ export default function PedidoDetalle() {
         <button role="tab" aria-selected={pestaña === 'pago'} className={'pestaña' + (pestaña === 'pago' ? ' activa' : '')} onClick={() => setPestaña('pago')}>Pago</button>
         <button role="tab" aria-selected={pestaña === 'documentos'} className={'pestaña' + (pestaña === 'documentos' ? ' activa' : '')} onClick={() => setPestaña('documentos')}>Documentos</button>
       </div>
+
+      {pestaña === 'resumen' && estado !== 'CANCELADO' && (
+        <Suspense fallback={null}>
+          <Pedido3D pedido={pedido} />
+        </Suspense>
+      )}
 
       {pestaña === 'resumen' && (
         <div className="tarjeta">

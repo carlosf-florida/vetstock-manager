@@ -1038,3 +1038,28 @@ button.asistente-elemento:hover:not(:disabled), a.asistente-elemento:hover { bor
 .doc-generado-icono { color: var(--azul); flex: none; }
 .doc-generado-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .doc-generado-texto span { font-size: 0.8rem; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== Vistas 3D (three.js): palet de expedición y «tu pedido en 3D» ===== */
+.vista3d { margin: 0 0 1.25rem; }
+.vista3d-lienzo {
+  height: clamp(260px, 42vw, 400px);
+  border-radius: var(--radio);
+  background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, var(--tinta-100) 100%);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+  cursor: grab;
+}
+.vista3d-lienzo:active { cursor: grabbing; }
+.vista3d-cargando { display: grid; place-items: center; color: var(--texto-suave); font-size: 0.9rem; }
+.vista3d-ayuda { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+.vista3d-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; padding: 0; margin: 0.75rem 0 0; }
+.vista3d-leyenda li { display: flex; align-items: center; gap: 0.4rem; }
+.vista3d-muestra { width: 0.8rem; height: 0.8rem; border-radius: 3px; display: inline-block; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.vista3d-seleccion { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: var(--tinta-100); border-radius: var(--radio-control); }
+.vista3d-pedido { display: grid; gap: 1rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-panel); padding: 1rem; }
+.vista3d-pedido .vista3d-lienzo { border: none; }
+.vista3d-estado { margin: 0; font-weight: 700; color: var(--tinta); font-size: 1.05rem; }
+@media (min-width: 900px) {
+  .vista3d-pedido { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; padding: 1.25rem; }
+  .vista3d-pedido .vista3d-lienzo { height: 340px; }
+}

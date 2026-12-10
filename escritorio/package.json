@@ -1,0 +1,39 @@
+{
+  "name": "vetstock-almacen",
+  "productName": "VetStock Almacén",
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio de VetStock para el almacén de la distribuidora",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "es.florida.vetstock.almacen",
+    "productName": "VetStock Almacén",
+    "files": [
+      "main.js",
+      "preload.js",
+      "etiquetas.js",
+      "pantallas/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "VetStock Almacén"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

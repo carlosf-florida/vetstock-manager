@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'">
+  <title>VetStock Almacén</title>
+  <style>
+    :root { --tinta: #0f3a5f; --verde: #1e7a4f; --lienzo: #f2f5f7; --linea: #dbe3e9; --suave: #566773; --peligro: #b4372d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--lienzo); font-family: "Segoe UI", system-ui, sans-serif; color: #15232d; }
+    main { width: min(460px, 92vw); background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 32px; }
+    img { width: 56px; height: 56px; border-radius: 14px; }
+    h1 { font-size: 1.35rem; color: var(--tinta); margin: 16px 0 6px; }
+    p { color: var(--suave); line-height: 1.5; margin: 0 0 18px; }
+    code { background: #e6eef5; padding: 1px 6px; border-radius: 5px; color: var(--tinta); }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 7px; font: inherit; }
+    input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(30,122,79,.3); }
+    .acciones { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button { font: inherit; font-weight: 650; padding: 10px 16px; border-radius: 7px; border: 1px solid var(--linea); background: #fff; color: var(--tinta); cursor: pointer; }
+    button.primario { background: var(--verde); border-color: var(--verde); color: #fff; }
+    .error { color: var(--peligro); font-size: 0.9rem; margin: 8px 0 0; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../build/icon.png" alt="">
+    <h1 id="titulo">No se puede conectar con el servidor</h1>
+    <p id="texto">VetStock Almacén no recibe respuesta de <code id="servidor"></code>. Comprueba que el servidor está encendido o cambia su dirección.</p>
+    <form id="form">
+      <label for="url">Dirección del servidor</label>
+      <input id="url" type="url" required placeholder="https://vetstock.tu-dominio.es" autocomplete="url">
+      <p class="error" id="error" role="alert"></p>
+      <div class="acciones">
+        <button type="submit" class="primario">Guardar y conectar</button>
+        <button type="button" id="reintentar">Reintentar</button>
+      </div>
+    </form>
+  </main>
+  <script src="sin-conexion.js"></script>
+</body>
+</html>

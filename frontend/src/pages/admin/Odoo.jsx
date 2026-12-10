@@ -49,6 +49,24 @@ export default function AdminOdoo() {
     }
   }
 
+  // Reenvía los pedidos pagados que Odoo no llegó a confirmar (también se hace solo cada 5 min)
+  async function reintentar() {
+    setOcupado('Reintentando...')
+    setErrorOp(null)
+    setMensaje(null)
+    try {
+      const r = await api.post('/api/odoo/pedidos/reintentar-pendientes', {})
+      await cargar()
+      const texto = `Revisados ${r.revisados}: ${r.enviados} enviados, ${r.fallidos} con error. Quedan ${r.pendientes} pendientes.`
+      if (r.fallidos > 0) setErrorOp(texto + ' Consulta el registro para ver el motivo.')
+      else setMensaje(texto)
+    } catch (err) {
+      setErrorOp(err.message)
+    } finally {
+      setOcupado(null)
+    }
+  }
+
   if (cargando) return <Spinner texto="Cargando la integración con Odoo..." />
   return (
     <section>
@@ -73,6 +91,12 @@ export default function AdminOdoo() {
             <li>Productos sincronizados: <strong>{estado.productoSincronizados}</strong> de {estado.productosTotales}</li>
             <li>Clientes (clínicas) sincronizados: <strong>{estado.clientesSincronizados}</strong></li>
             <li>Pedidos exportados: <strong>{estado.pedidosExportados}</strong></li>
+            <li>
+              Pedidos pagados pendientes de sincronizar: <strong>{estado.pedidosPendientes ?? 0}</strong>
+              {estado.pedidosPendientes > 0 && (
+                <> · <button type="button" className="btn btn-mini btn-secundario" disabled={ocupado} onClick={reintentar}>Reintentar ahora</button></>
+              )}
+            </li>
           </ul>
           <div className="acciones-fila">
             <button className="boton" disabled={ocupado} onClick={() => ejecutar('/api/odoo/probar-conexion', 'Comprobando...')}>
@@ -89,7 +113,8 @@ export default function AdminOdoo() {
           {mensaje && <div className="caja-ok">{mensaje}</div>}
           {errorOp && <ErrorBox mensaje={errorOp} />}
           <p className="texto-suave">
-            Tras confirmar un pago, el pedido se exporta automáticamente. Desde la ficha del pedido se puede reintentar una exportación pendiente o actualizar el mismo pedido ya vinculado.
+            Tras confirmar un pago, el pedido se exporta automáticamente en segundo plano, sin hacer esperar a la clínica.
+            Si Odoo no responde, el pedido queda pendiente y se reintenta cada 5 minutos. Desde la ficha del pedido se puede reintentar una exportación pendiente o actualizar el mismo pedido ya vinculado.
           </p>
         </div>
       )}

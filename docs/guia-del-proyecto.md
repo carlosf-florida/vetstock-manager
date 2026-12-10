@@ -150,9 +150,16 @@ volvió a comprobar en vivo (bultos, salida y reintento con Odoo parado).
 Para levantar el servidor Odoo de pruebas: `bash scripts/arrancar_odoo.sh`.
 
 `PedidoActualizadoEvent` solicita sincronizar tras confirmar pago, firma o
-logística. `PedidoOdooEventListener` lo procesa **AFTER_COMMIT**, y el servicio
-Odoo usa una transacción nueva y bloqueo por pedido. Un fallo del ERP no
-deshace el pago ni la firma; queda pendiente para reintento manual. La nota de
+logística. `PedidoOdooEventListener` lo procesa **AFTER_COMMIT** y **en segundo plano**
+(`@Async` con un único hilo `odoo-` y cola, configurado en `AsyncConfig`): la petición del
+usuario responde sin esperar al ERP y, si la transacción se deshace, no se envía nada. Las
+llamadas a Odoo se hacen fuera de cualquier transacción y cada resultado se guarda con un
+UPDATE corto que solo toca las columnas de Odoo y no sube la versión: así el envío no bloquea
+filas de MySQL, no pisa el stock reservado a la vez ni provoca un 409 a quien firma o prepara
+ese pedido. Dos envíos del mismo pedido se hacen de uno en uno (cerrojo en memoria; una sola instancia). Un fallo del ERP no
+deshace el pago ni la firma; el pedido queda «pendiente de sincronizar» y
+`OdooReintentoService` lo reintenta cada 5 minutos (`vetstock.odoo.reintento-ms`) o a mano
+desde el panel de Odoo. La nota de
 `sale.order` contiene un único bloque de estado de firma, conservando las notas
 manuales. Usa delimitadores de texto porque Odoo elimina atributos HTML. Cuando el
 pedido está pagado y con firma válida, lo confirma en Odoo (presupuesto → pedido de venta);

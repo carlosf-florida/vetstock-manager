@@ -1,6 +1,7 @@
 package es.florida.vet.controller;
 
 import es.florida.vet.entity.OdooLog;
+import es.florida.vet.odoo.OdooReintentoService;
 import es.florida.vet.odoo.OdooSincronizacionService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,9 +23,11 @@ import java.util.Map;
 public class OdooController {
 
     private final OdooSincronizacionService odooService;
+    private final OdooReintentoService reintentoService;
 
-    public OdooController(OdooSincronizacionService odooService) {
+    public OdooController(OdooSincronizacionService odooService, OdooReintentoService reintentoService) {
         this.odooService = odooService;
+        this.reintentoService = reintentoService;
     }
 
     @GetMapping("/estado")
@@ -50,6 +53,12 @@ public class OdooController {
     @PostMapping("/pedidos/{id}/exportar")
     public Map<String, Object> exportarPedido(@PathVariable Long id) {
         return odooService.enviarPedido(id);
+    }
+
+    /** Reenvía ya los pedidos pagados que siguen pendientes de sincronizar (máximo 20 por llamada). */
+    @PostMapping("/pedidos/reintentar-pendientes")
+    public Map<String, Object> reintentarPendientes() {
+        return reintentoService.reintentarPendientes();
     }
 
     @GetMapping("/log")

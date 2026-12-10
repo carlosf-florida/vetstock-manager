@@ -15,11 +15,11 @@ import es.florida.vet.repository.OdooLogRepository;
 import es.florida.vet.repository.PedidoRepository;
 import es.florida.vet.repository.ProductoRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -51,6 +51,17 @@ public class OdooSincronizacionService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    /** Este mismo servicio a través de su proxy, para abrir la transacción del envío. */
+    @Autowired
+    @Lazy
+    private OdooSincronizacionService self;
+
+    /** Cerrojos por pedido (64 «franjas»: el mismo pedido siempre cae en el mismo cerrojo). */
+    private final Object[] cerrojos = new Object[64];
+    {
+        for (int i = 0; i < cerrojos.length; i++) cerrojos[i] = new Object();
+    }
+
     @Value("${vetstock.odoo.modo:SIMULADO}")
     private String modo;
 
@@ -77,8 +88,11 @@ public class OdooSincronizacionService {
         return resumen("CONEXION", r);
     }
 
-    /** Sincroniza TODO el catálogo activo con Odoo. Idempotente por código. */
-    @Transactional
+    /**
+     * Sincroniza TODO el catálogo activo con Odoo. Idempotente por código.
+     * Sin transacción: cada producto se guarda en su propio UPDATE corto, así una
+     * llamada lenta a Odoo no deja filas de productos bloqueadas (ni el stock).
+     */
     public Map<String, Object> sincronizarProductos() {
         List<Producto> productos = productoRepository.findAllByOrderByNombreAsc();
         int creados = 0, actualizados = 0, fallos = 0;
@@ -95,9 +109,7 @@ public class OdooSincronizacionService {
                 } else {
                     actualizados++;
                 }
-                producto.setOdooId(r.odooId());
-                producto.setOdooSincronizado(ahora);
-                productoRepository.save(producto);
+                productoRepository.marcarSincronizadoOdoo(producto.getId(), r.odooId(), ahora);
             } else {
                 fallos++;
             }
@@ -147,13 +159,48 @@ public class OdooSincronizacionService {
      * EXPEDIDO: PENDIENTE_FIRMA pagado se puede publicar y una firma posterior
      * vuelve a escribir la nota del mismo pedido de Odoo.
      *
-     * El bloqueo pesimista serializa dos eventos de pago/firma que lleguen a la
-     * vez para el mismo pedido. Se usa EntityManager porque el repositorio no
-     * expone un método de lock específico.
+     * Dos envíos del mismo pedido (hilo de Odoo, reintento periódico y botón del panel)
+     * se ejecutan de uno en uno con un cerrojo en memoria: la aplicación corre en una sola
+     * instancia. NO se bloquea la fila del pedido en MySQL, porque la llamada a Odoo puede
+     * tardar hasta 30 s y la clínica tiene que poder firmar o pagar mientras tanto.
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Map<String, Object> enviarPedido(Long pedidoId) {
-        Pedido pedido = entityManager.find(Pedido.class, pedidoId, LockModeType.PESSIMISTIC_WRITE);
+        synchronized (cerrojos[Math.floorMod(pedidoId.hashCode(), cerrojos.length)]) {
+            // 1) Lectura corta: el pedido existe y está pagado; datos del cliente.
+            //    Lanza 404/400 como antes si se pide a mano un pedido que no se puede exportar.
+            PreparacionEnvio preparacion = self.prepararEnvio(pedidoId);
+
+            // 2) Llamadas a Odoo FUERA de cualquier transacción: no se retiene ninguna fila
+            //    de MySQL mientras se espera la red. Cada resultado se guarda en un UPDATE corto.
+            try {
+                OdooConnector.Resultado rCliente = odoo.crearCliente(preparacion.cliente());
+                if (!rCliente.exito() || rCliente.odooId() == null) {
+                    return self.registrarFallo(pedidoId, "Fallo al sincronizar el cliente: " + detalle(rCliente));
+                }
+                clinicaRepository.marcarSincronizadoOdoo(preparacion.clinicaId(), rCliente.odooId(), LocalDateTime.now());
+
+                // No se toca ninguna transición de stock o logística. Solo se pone el catálogo al día.
+                sincronizarProductos();
+
+                OdooConnector.Resultado rPedido = odoo.crearPedido(self.prepararFichaPedido(pedidoId, rCliente.odooId()));
+                if (!rPedido.exito() || rPedido.odooId() == null) {
+                    return self.registrarFallo(pedidoId, "Odoo rechazó el pedido: " + detalle(rPedido));
+                }
+                // En una actualización el conector devuelve el id existente, nunca crea un segundo sale.order.
+                return self.registrarExito(pedidoId, rPedido);
+            } catch (RuntimeException e) {
+                // El adaptador suele devolver Resultado.fallo; esta protección cubre errores de transporte imprevistos.
+                return self.registrarFallo(pedidoId, "Error al sincronizar con Odoo: " + detalle(e));
+            }
+        }
+    }
+
+    /** Lo que hace falta leer de la base de datos antes de hablar con Odoo. */
+    public record PreparacionEnvio(Long clinicaId, OdooConnector.FichaCliente cliente) { }
+
+    @Transactional(readOnly = true)
+    public PreparacionEnvio prepararEnvio(Long pedidoId) {
+        Pedido pedido = entityManager.find(Pedido.class, pedidoId);
         if (pedido == null) {
             throw new RecursoNoEncontradoException("El pedido no existe");
         }
@@ -161,45 +208,39 @@ public class OdooSincronizacionService {
             // El envío manual mantiene una respuesta explícita si el pago aún no está confirmado.
             throw new ReglaNegocioException("Solo se exportan a Odoo los pedidos con el pago confirmado");
         }
+        Clinica clinica = pedido.getClinica();
+        return new PreparacionEnvio(clinica.getId(), new OdooConnector.FichaCliente(
+                clinica.getNombre(), clinica.getDireccion(), clinica.getTelefono(),
+                nombreResponsable(clinica), clinica.getOdooId()));
+    }
 
-        try {
-            // Aseguramos que el cliente exista y se actualice antes de crear/actualizar el pedido.
-            Clinica clinica = pedido.getClinica();
-            OdooConnector.Resultado rCliente = odoo.crearCliente(new OdooConnector.FichaCliente(
-                    clinica.getNombre(), clinica.getDireccion(), clinica.getTelefono(),
-                    nombreResponsable(clinica), clinica.getOdooId()));
-            if (!rCliente.exito() || rCliente.odooId() == null) {
-                return registrarFallo(pedido, "Fallo al sincronizar el cliente: " + detalle(rCliente));
-            }
-            clinica.setOdooId(rCliente.odooId());
-            clinica.setOdooSincronizado(LocalDateTime.now());
-            clinicaRepository.save(clinica);
+    /** Ficha del pedido con su estado ACTUAL (firma, pago, logística), leída justo antes de enviarla. */
+    @Transactional(readOnly = true)
+    public OdooConnector.FichaPedido prepararFichaPedido(Long pedidoId, Integer odooClienteId) {
+        Pedido pedido = entityManager.find(Pedido.class, pedidoId);
+        List<OdooConnector.LineaPedido> lineas = pedido.getLineas().stream()
+                .map(l -> new OdooConnector.LineaPedido(
+                        l.getProducto().getCodigo(), l.getCantidad(), l.getPrecioUnitario()))
+                .toList();
+        return fichaPedido(pedido, odooClienteId, lineas);
+    }
 
-            // No se toca ninguna transición de stock o logística. Solo se pone el catálogo al día.
-            sincronizarProductos();
+    /** UPDATE directo del resultado: no sube la versión del pedido (ver PedidoRepository). */
+    @Transactional
+    public Map<String, Object> registrarExito(Long pedidoId, OdooConnector.Resultado rPedido) {
+        pedidoRepository.marcarEnviadoAOdoo(pedidoId, rPedido.odooId(), LocalDateTime.now());
+        odooLogRepository.save(new OdooLog("PEDIDO", pedidoId.toString(), true, detalle(rPedido), rPedido.odooId()));
+        return resumenPedido(pedidoId, true, detalle(rPedido), rPedido.odooId());
+    }
 
-            List<OdooConnector.LineaPedido> lineas = pedido.getLineas().stream()
-                    .map(l -> new OdooConnector.LineaPedido(
-                            l.getProducto().getCodigo(), l.getCantidad(), l.getPrecioUnitario()))
-                    .toList();
-            OdooConnector.Resultado rPedido = odoo.crearPedido(fichaPedido(pedido, clinica.getOdooId(), lineas));
-            if (!rPedido.exito() || rPedido.odooId() == null) {
-                return registrarFallo(pedido, "Odoo rechazó el pedido: " + detalle(rPedido));
-            }
-
-            // En una actualización el conector devuelve el id existente, nunca crea un segundo sale.order.
-            pedido.setOdooId(rPedido.odooId());
-            pedido.setOdooEnviado(LocalDateTime.now());
-            pedido.setOdooSincronizacionPendiente(false);
-            pedido.setOdooUltimoError(null);
-            pedidoRepository.save(pedido);
-            odooLogRepository.save(new OdooLog("PEDIDO", pedido.getId().toString(),
-                    true, detalle(rPedido), rPedido.odooId()));
-            return resumenPedido(pedido, true, detalle(rPedido), rPedido.odooId());
-        } catch (RuntimeException e) {
-            // El adaptador suele devolver Resultado.fallo; esta protección cubre errores de transporte imprevistos.
-            return registrarFallo(pedido, "Error al sincronizar con Odoo: " + detalle(e));
-        }
+    /** El pedido sigue «pendiente de sincronizar» con el motivo; lo recoge el reintento. */
+    @Transactional
+    public Map<String, Object> registrarFallo(Long pedidoId, String detalle) {
+        String detalleSeguro = limitar(detalle);
+        Integer odooId = pedidoRepository.findById(pedidoId).map(Pedido::getOdooId).orElse(null);
+        pedidoRepository.marcarFalloOdoo(pedidoId, detalleSeguro);
+        odooLogRepository.save(new OdooLog("PEDIDO", pedidoId.toString(), false, detalleSeguro, odooId));
+        return resumenPedido(pedidoId, false, detalleSeguro, odooId);
     }
 
     @Transactional(readOnly = true)
@@ -214,6 +255,7 @@ public class OdooSincronizacionService {
                 .filter(c -> c.getOdooId() != null).count());
         datos.put("pedidosExportados", pedidoRepository.findAll().stream()
                 .filter(p -> p.getOdooId() != null).count());
+        datos.put("pedidosPendientes", pedidoRepository.countByOdooSincronizacionPendienteTrueAndFechaPagoIsNotNull());
         return datos;
     }
 
@@ -259,16 +301,6 @@ public class OdooSincronizacionService {
                 .findFirst().orElse(null);
     }
 
-    private Map<String, Object> registrarFallo(Pedido pedido, String detalle) {
-        String detalleSeguro = limitar(detalle);
-        pedido.setOdooSincronizacionPendiente(true);
-        pedido.setOdooUltimoError(detalleSeguro);
-        pedidoRepository.save(pedido);
-        odooLogRepository.save(new OdooLog("PEDIDO", pedido.getId().toString(),
-                false, detalleSeguro, pedido.getOdooId()));
-        return resumenPedido(pedido, false, detalleSeguro, pedido.getOdooId());
-    }
-
     private String limitar(String texto) {
         String seguro = (texto == null || texto.isBlank()) ? "Error sin detalle de Odoo" : texto;
         return seguro.length() <= MAX_ERROR_PEDIDO ? seguro : seguro.substring(0, MAX_ERROR_PEDIDO);
@@ -303,9 +335,9 @@ public class OdooSincronizacionService {
         return datos;
     }
 
-    private Map<String, Object> resumenPedido(Pedido pedido, boolean exito, String detalle, Integer odooId) {
+    private Map<String, Object> resumenPedido(Long pedidoId, boolean exito, String detalle, Integer odooId) {
         Map<String, Object> datos = baseResumen("PEDIDO");
-        datos.put("pedidoId", pedido.getId());
+        datos.put("pedidoId", pedidoId);
         datos.put("exito", exito);
         datos.put("detalle", detalle(detalle));
         datos.put("odooId", odooId);

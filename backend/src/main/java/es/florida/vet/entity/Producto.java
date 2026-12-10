@@ -29,6 +29,7 @@ import java.math.BigDecimal;
  * reservar más stock del disponible.
  */
 @Entity
+@org.hibernate.annotations.DynamicUpdate   // cada UPDATE escribe solo las columnas cambiadas
 @Table(name = "productos")
 public class Producto {
 

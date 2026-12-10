@@ -126,8 +126,9 @@ no se registran cobros ni facturas en Odoo. Solo se exportan pedidos pagados, as
 ## Odoo (opcional, de fases anteriores)
 
 Un pago confirmado solicita exportar el pedido a Odoo después del commit
-(adaptador `ODOO_MODO=REAL`; por defecto `SIMULADO`). Si Odoo falla, el pago no se
-deshace y el pedido queda marcado para reintentar desde administración. Exportar a
+(adaptador `ODOO_MODO=REAL`; por defecto `SIMULADO`). El envío va en segundo plano y no retrasa
+la respuesta del pago. Si Odoo falla, el pago no se deshace y el pedido queda marcado como
+pendiente: se reintenta solo cada 5 minutos y también desde el panel de administración. Exportar a
 Odoo no registra cobros ni facturas fiscales.
 
 Sincronización de clínicas y productos: el contacto (`res.partner`) se actualiza por

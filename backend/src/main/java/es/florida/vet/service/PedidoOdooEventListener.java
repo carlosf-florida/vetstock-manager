@@ -1,6 +1,8 @@
 package es.florida.vet.service;
 
+import es.florida.vet.config.AsyncConfig;
 import es.florida.vet.odoo.OdooSincronizacionService;
+import org.springframework.scheduling.annotation.Async;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -14,6 +16,13 @@ public class PedidoOdooEventListener {
 
     public PedidoOdooEventListener(OdooSincronizacionService odoo) { this.odoo = odoo; }
 
+    /**
+     * Se ejecuta DESPUÉS del commit y en otro hilo (ejecutor «odoo-»): la petición del
+     * usuario (pago, firma, logística) responde sin esperar a Odoo. Si la transacción se
+     * deshace, no se envía nada. Si Odoo falla o tarda, el pedido sigue «pendiente de
+     * sincronizar» y lo recoge OdooReintentoTask o el botón de reintento del panel.
+     */
+    @Async(AsyncConfig.EJECUTOR_ODOO)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sincronizar(PedidoActualizadoEvent evento) {
         try {

@@ -17,6 +17,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,8 +30,12 @@ import java.util.List;
  *
  * Los precios se guardan copiados en cada línea (precioUnitario) para que
  * la copia autorizada no cambie si el producto cambia de precio más tarde.
+ *
+ * @DynamicUpdate: cada UPDATE escribe solo las columnas que han cambiado. Así una
+ * petición del usuario no pisa los datos que el hilo de Odoo guarda a la vez (odooId…).
  */
 @Entity
+@DynamicUpdate
 @Table(name = "pedidos")
 public class Pedido {
 

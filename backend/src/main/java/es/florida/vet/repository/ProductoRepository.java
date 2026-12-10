@@ -38,4 +38,14 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
            "p.stockReservado = p.stockReservado - :cantidad " +
            "WHERE p.id = :id AND p.stockActual >= :cantidad AND p.stockReservado >= :cantidad")
     int confirmarSalida(@Param("id") Long id, @Param("cantidad") int cantidad);
+
+    /**
+     * Guarda solo el vínculo con Odoo. No toca el stock ni la versión: el envío a Odoo
+     * corre en segundo plano y no debe pisar una reserva hecha a la vez por una clínica.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    @Modifying
+    @Query("UPDATE Producto p SET p.odooId = :odooId, p.odooSincronizado = :fecha WHERE p.id = :id")
+    int marcarSincronizadoOdoo(@Param("id") Long id, @Param("odooId") Integer odooId,
+                               @Param("fecha") java.time.LocalDateTime fecha);
 }

@@ -91,14 +91,15 @@ Rutas manuales solo ADMIN:
 
 | Ruta | Función |
 |---|---|
-| `GET /api/odoo/estado` | Modo y contadores |
+| `GET /api/odoo/estado` | Modo y contadores, incluido `pedidosPendientes` (pagados sin confirmar en Odoo) |
 | `POST /api/odoo/probar-conexion` | Probar conexión |
 | `POST /api/odoo/sincronizar/productos` | Crea/actualiza textos por código, sin duplicar |
 | `POST /api/odoo/sincronizar/clientes` | Crea/actualiza contactos por ID guardado; acentos y responsable |
 | `POST /api/odoo/pedidos/{id}/exportar` | Crea o actualiza pedido PAGADO, incluso por firmar; permite reintento y conserva ID |
+| `POST /api/odoo/pedidos/reintentar-pendientes` | Reenvía hasta 20 pedidos pagados pendientes (los más antiguos). Devuelve `{revisados, enviados, fallidos, pendientes}` |
 | `GET /api/odoo/log` | Últimas 50 operaciones |
 
-El pago confirmado, la firma posterior y las transiciones de logística solicitan automáticamente actualizar Odoo después del commit local. El resumen del pedido en `sale.order.note` muestra «Por firmar»/«Firmado», responsable y firmante real/rol. Cuando el pedido está pagado y con firma válida se confirma en Odoo (`action_confirm`: presupuesto → pedido de venta), solo si estaba en presupuesto; no reactiva pedidos cancelados ni registra cobros reales. Referencia `client_order_ref=VSM-{id}`. Fallar Odoo no deshace pagos o firmas; queda pendiente para reintento manual. Sin sincronización bidireccional ni reintentos periódicos aún.
+El pago confirmado, la firma posterior y las transiciones de logística solicitan automáticamente actualizar Odoo después del commit local. El resumen del pedido en `sale.order.note` muestra «Por firmar»/«Firmado», responsable y firmante real/rol. Cuando el pedido está pagado y con firma válida se confirma en Odoo (`action_confirm`: presupuesto → pedido de venta), solo si estaba en presupuesto; no reactiva pedidos cancelados ni registra cobros reales. Referencia `client_order_ref=VSM-{id}`. El envío se hace **en segundo plano**: el evento se atiende después del commit (`@TransactionalEventListener(AFTER_COMMIT)`) en un único hilo `odoo-` con cola (`@Async`), así que la petición de pago, firma o logística responde sin esperar a Odoo; si la transacción se deshace no se envía nada. Las llamadas a Odoo van fuera de transacción y el resultado se guarda con UPDATE directos de las columnas de Odoo (sin subir `version`), para no bloquear filas ni provocar 409. Fallar Odoo no deshace pagos o firmas: el pedido queda `odooSincronizacionPendiente=true` con `odooUltimoError` y su línea en `odoo_log`. Los pendientes se reintentan solos cada `vetstock.odoo.reintento-ms` (5 min) y a mano desde el panel. Sin sincronización bidireccional.
 
 ## Logística, documentos, informes y dashboard
 

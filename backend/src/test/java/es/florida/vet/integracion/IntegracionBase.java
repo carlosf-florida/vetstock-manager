@@ -62,6 +62,8 @@ abstract class IntegracionBase {
         registro.add("vetstock.odoo.modo", () -> "SIMULADO");
         // La tarea de caducidad se lanza a mano en su prueba
         registro.add("vetstock.reservas.revision-ms", () -> "86400000");
+        // El reintento periódico de Odoo también se lanza a mano en su prueba
+        registro.add("vetstock.odoo.reintento-ms", () -> "86400000");
     }
 
     // ----- Sesión -----

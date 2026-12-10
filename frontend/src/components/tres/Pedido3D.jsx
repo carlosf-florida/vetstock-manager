@@ -252,7 +252,7 @@ export default function Pedido3D({ pedido }) {
             <strong>{seleccion.nombreProducto}</strong> · {seleccion.cantidad} {Number(seleccion.cantidad) === 1 ? 'unidad' : 'unidades'}
           </p>
         ) : (
-          <p className="vista3d-ayuda">Gira la caja arrastrando y pulsa un paquete para ver qué producto es.</p>
+          <p className="vista3d-ayuda">{estado.cinta ? 'Gira la caja arrastrando. Los productos están en la lista de abajo.' : 'Gira la caja arrastrando y pulsa un paquete para ver qué producto es.'}</p>
         )}
         {ocultas > 0 && <p className="vista3d-ayuda">Se dibujan las {MAX_PAQUETES} primeras líneas; hay {ocultas} más en la lista.</p>}
       </div>

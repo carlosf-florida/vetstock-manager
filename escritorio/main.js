@@ -127,6 +127,7 @@ function avisar(pedido) {
     ventana.loadURL(`${leerServidor()}/admin/pedidos/${pedido.id}`)
   })
   aviso.show()
+  console.log(`[aviso] Pedido #${pedido.id} listo para preparar (${pedido.clinicaNombre || 'clínica'})`)
 }
 
 // ---------- Impresión de etiquetas ----------
@@ -140,7 +141,8 @@ function pedidoAbierto() {
   }
 }
 
-async function imprimirEtiquetas() {
+/** modo 'imprimir' abre el diálogo de impresión; modo 'pdf' guarda un PDF (sin impresora de etiquetas). */
+async function imprimirEtiquetas(modo = 'imprimir') {
   const id = pedidoAbierto()
   if (!id) {
     dialog.showMessageBox(ventana, { type: 'info', title: 'Etiquetas de bultos', message: 'Abre primero un pedido en Administración › Pedidos.', detail: 'Las etiquetas se imprimen para los bultos del pedido que tengas abierto.' })
@@ -160,13 +162,37 @@ async function imprimirEtiquetas() {
       dialog.showMessageBox(ventana, { type: 'info', title: 'Etiquetas de bultos', message: `El pedido #${id} todavía no tiene bultos registrados.` })
       return
     }
-    // Ventana oculta con las etiquetas en HTML y diálogo de impresión del sistema
+    // Ventana oculta con las etiquetas en HTML
     const hoja = new BrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } })
     await hoja.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(htmlEtiquetas(pedido, bultos)))
-    hoja.webContents.print({ printBackground: true }, () => hoja.destroy())
+    if (modo === 'pdf') {
+      const destino = await rutaPdf(`etiquetas-pedido-${id}.pdf`)
+      if (destino) {
+        // preferCSSPageSize: usa el tamaño de etiqueta de @page (100 × 70 mm)
+        fs.writeFileSync(destino, await hoja.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }))
+        console.log(`[etiquetas] ${bultos.length} etiquetas del pedido #${id} guardadas en ${destino}`)
+      }
+      hoja.destroy()
+    } else {
+      hoja.webContents.print({ printBackground: true }, () => hoja.destroy())
+    }
   } catch (err) {
     dialog.showErrorBox('No se pudieron imprimir las etiquetas', err.message)
   }
+}
+
+/**
+ * Dónde guardar el PDF. Con la variable VETSTOCK_CARPETA_PDF (pruebas automáticas) se guarda allí
+ * sin preguntar; si no, el usuario elige con el diálogo de Windows.
+ */
+async function rutaPdf(nombre) {
+  if (process.env.VETSTOCK_CARPETA_PDF) return path.join(process.env.VETSTOCK_CARPETA_PDF, nombre)
+  const { canceled, filePath } = await dialog.showSaveDialog(ventana, {
+    title: 'Guardar etiquetas en PDF',
+    defaultPath: path.join(app.getPath('documents'), nombre),
+    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  })
+  return canceled ? null : filePath
 }
 
 // ---------- Menú ----------
@@ -176,7 +202,8 @@ function crearMenu() {
       label: 'Archivo',
       submenu: [
         { label: 'Imprimir página…', accelerator: 'CmdOrCtrl+P', click: () => ventana.webContents.print() },
-        { label: 'Imprimir etiquetas de bultos…', accelerator: 'CmdOrCtrl+Shift+E', click: imprimirEtiquetas },
+        { label: 'Imprimir etiquetas de bultos…', accelerator: 'CmdOrCtrl+Shift+E', click: () => imprimirEtiquetas('imprimir') },
+        { label: 'Guardar etiquetas en PDF…', accelerator: 'CmdOrCtrl+Shift+G', click: () => imprimirEtiquetas('pdf') },
         { type: 'separator' },
         { label: 'Servidor…', click: () => ventana.loadFile(path.join(__dirname, 'pantallas', 'sin-conexion.html'), { query: { servidor: leerServidor(), configurar: '1' } }) },
         { type: 'separator' },

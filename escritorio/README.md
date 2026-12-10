@@ -6,10 +6,18 @@ Aplicación para Windows hecha con **Electron** para el personal de la distribui
 |---|---|
 | **Aviso de pedidos nuevos** | Cada minuto consulta `GET /api/pedidos?estado=LISTO_PREPARAR` con la sesión de la ventana. Si aparece un pedido nuevo (firmado y pagado), muestra una notificación de Windows; al pulsarla, abre ese pedido. El título de la ventana indica cuántos hay por preparar. |
 | **Etiquetas de bultos** | Con un pedido abierto, **Archivo › Imprimir etiquetas de bultos** (Ctrl+Mayús+E) imprime una etiqueta de 100 × 70 mm por bulto: identificador, «bulto N de M», clínica, dirección y salida. |
+| **Etiquetas en PDF** | **Archivo › Guardar etiquetas en PDF** (Ctrl+Mayús+G) guarda las mismas etiquetas en un PDF, por si no hay impresora de etiquetas. Con la variable de entorno `VETSTOCK_CARPETA_PDF` se guardan sin preguntar (pruebas automáticas). |
 | **Sin conexión** | Si el servidor no responde, aparece una pantalla propia con **Reintentar** y la dirección del servidor. |
 | **Servidor configurable** | **Archivo › Servidor…**: `http://localhost:5173` en local o la dirección de Netlify en la nube. Se guarda en `config.json` dentro de la carpeta de datos de la app. |
 
 Las reglas de negocio siguen en el backend: la app usa la misma API, la misma sesión y los mismos permisos que la web. Sin sesión de administración, no recibe pedidos ni avisa.
+
+## Comprobado de punta a punta (2026-12-10)
+
+1. Una clínica crea un pedido, lo envía a firma y lo paga con la pasarela de pruebas; el veterinario lo firma.
+2. A los 24 s la app muestra el aviso «Pedido #30 listo para preparar» y el título pasa a «(3 por preparar)».
+3. Administración lo prepara: el servidor crea 2 bultos por el peso (27,2 kg).
+4. Con el pedido abierto, Ctrl+Mayús+G guarda un PDF con 2 etiquetas de 100 × 70 mm («Bulto 1 de 2», clínica, dirección y salida).
 
 ## Seguridad
 

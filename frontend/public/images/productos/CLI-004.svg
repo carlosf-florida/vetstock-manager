@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustración: Catéter intravenoso 22G">
+<defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebf5f3"/><stop offset="1" stop-color="#cfe6e1"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a1ab"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#8a949e"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sombraLado" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F3A5F" stop-opacity="0"/><stop offset="1" stop-color="#0F3A5F" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#fondo)"/>
+<circle cx="335" cy="55" r="95" fill="#fff" opacity=".35"/>
+<ellipse cx="200" cy="262" rx="150" ry="11" fill="#0F3A5F" opacity=".14"/>
+<g transform="rotate(-6 200 200)">
+  <rect x="66" y="186" width="96" height="28" rx="8" fill="#f2f6f9" stroke="#b5c2ce" stroke-width="2"/>
+  <rect x="78" y="193" width="42" height="14" rx="4" fill="#e9a3a3" opacity=".55"/>
+  <line x1="128" y1="189" x2="128" y2="211" stroke="#c3ccd4" stroke-width="2"/><line x1="136" y1="189" x2="136" y2="211" stroke="#c3ccd4" stroke-width="2"/><line x1="144" y1="189" x2="144" y2="211" stroke="#c3ccd4" stroke-width="2"/><line x1="152" y1="189" x2="152" y2="211" stroke="#c3ccd4" stroke-width="2"/>
+  <path d="M168 182 L152 146 L198 146 L192 182 Z" fill="#4d8be6"/>
+  <path d="M168 218 L152 254 L198 254 L192 218 Z" fill="#4d8be6"/>
+  <rect x="160" y="182" width="40" height="36" rx="6" fill="#2f6fd0"/>
+  <text x="180" y="205" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">22G</text>
+  <rect x="200" y="194" width="112" height="12" rx="6" fill="#f4f8fb" stroke="#9fb3c4"/>
+  <line x1="200" y1="200" x2="338" y2="200" stroke="#8a949e" stroke-width="2"/>
+  <path d="M332 197 L344 200 L332 203 Z" fill="#8a949e"/>
+</g>
+</svg>

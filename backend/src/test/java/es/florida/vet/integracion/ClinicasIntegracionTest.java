@@ -85,6 +85,9 @@ class ClinicasIntegracionTest extends IntegracionBase {
         MockHttpSession auxDeNuevo = auxSanRoque();
         getJson(auxDeNuevo, "/api/pedidos").andExpect(status().isOk());
         getJson(auxDeNuevo, "/api/pedidos/" + borrador).andExpect(status().isOk());
+        // Su perfil lo indica, para que la web avise antes de intentar enviar nada
+        getJson(auxDeNuevo, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").value(false));
+        getJson(admin, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").doesNotExist());
 
         int reservadoAntes = producto(1L).get("stockReservado").asInt();
 
@@ -101,6 +104,7 @@ class ClinicasIntegracionTest extends IntegracionBase {
 
         // Reactivada, el mismo borrador ya se puede enviar
         patchJson(admin, "/api/clinicas/" + sanRoque + "/activa", Map.of("activa", true)).andExpect(status().isOk());
+        getJson(auxDeNuevo, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").value(true));
         patchJson(auxDeNuevo, "/api/pedidos/" + borrador + "/enviar-firma", null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("PENDIENTE_FIRMA"));

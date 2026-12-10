@@ -2,6 +2,7 @@ package es.florida.vet.service;
 
 import es.florida.vet.dto.UsuarioResponse;
 import es.florida.vet.entity.Auxiliar;
+import es.florida.vet.entity.Clinica;
 import es.florida.vet.entity.Usuario;
 import es.florida.vet.entity.Veterinario;
 import es.florida.vet.exception.RecursoNoEncontradoException;
@@ -11,7 +12,6 @@ import es.florida.vet.repository.VeterinarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -34,21 +34,13 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByUsername(username)
                 .orElseThrow(() -> new RecursoNoEncontradoException("El usuario no existe"));
 
-        Long clinicaId = null;
-        String clinicaNombre = null;
-
-        Optional<Veterinario> vet = veterinarioRepository.findByUsuarioUsername(username);
-        if (vet.isPresent()) {
-            clinicaId = vet.get().getClinica().getId();
-            clinicaNombre = vet.get().getClinica().getNombre();
-        } else {
-            Optional<Auxiliar> aux = auxiliarRepository.findByUsuarioUsername(username);
-            if (aux.isPresent()) {
-                clinicaId = aux.get().getClinica().getId();
-                clinicaNombre = aux.get().getClinica().getNombre();
-            }
-        }
+        Clinica clinica = veterinarioRepository.findByUsuarioUsername(username).map(Veterinario::getClinica)
+                .or(() -> auxiliarRepository.findByUsuarioUsername(username).map(Auxiliar::getClinica))
+                .orElse(null);
         return new UsuarioResponse(usuario.getId(), usuario.getUsername(),
-                usuario.getNombreCompleto(), usuario.getRol().name(), clinicaId, clinicaNombre);
+                usuario.getNombreCompleto(), usuario.getRol().name(),
+                clinica == null ? null : clinica.getId(),
+                clinica == null ? null : clinica.getNombre(),
+                clinica == null ? null : clinica.isActiva());
     }
 }

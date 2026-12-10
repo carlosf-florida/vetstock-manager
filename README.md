@@ -64,12 +64,12 @@ Solo sirven para la demo local; en cualquier otro entorno deben cambiarse.
 ## Estado real
 
 **Funciona y está probado** (pruebas automáticas y comprobación en el navegador):
-inicio de sesión y permisos por clínica, inicio del cliente, catálogo, carrito por
+inicio de sesión y permisos por clínica, inicio del cliente, catálogo con imagen y ficha de cada producto, carrito por
 usuario limitado al stock, repetir pedido, firma del veterinario asignado, pago de
 demostración con confirmación automática, preparación, bultos, palets (con cierre al
 expedir), expedición, hoja de carga por salida, documentos PDF, caducidad de reservas,
 informes, resumen de administración con gráficos, edición y desactivación de usuarios
-y de clínicas (sin borrado), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
+y de clínicas (sin borrado; la clínica desactivada ve un aviso), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
 
 **Pendiente o limitado** (detalle en [docs/pendientes.md](docs/pendientes.md)):
 la pasarela es simulada (sin Redsys/Bizum reales), la firma no tiene validez legal,

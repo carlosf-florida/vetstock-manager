@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustración: Jeringa 5 ml">
+<defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ebf5f3"/><stop offset="1" stop-color="#cfe6e1"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a1ab"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#8a949e"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sombraLado" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F3A5F" stop-opacity="0"/><stop offset="1" stop-color="#0F3A5F" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#fondo)"/>
+<circle cx="335" cy="55" r="95" fill="#fff" opacity=".35"/>
+<ellipse cx="200" cy="262" rx="160" ry="11" fill="#0F3A5F" opacity=".14"/>
+<g transform="rotate(-8 200 200)">
+  <rect x="52" y="172" width="12" height="56" rx="4" fill="#c8d1da"/>
+  <rect x="62" y="194" width="58" height="12" fill="#dfe5eb"/>
+  <rect x="112" y="164" width="10" height="72" rx="3" fill="#dfe5eb" stroke="#b5c2ce"/>
+  <rect x="120" y="178" width="180" height="44" rx="6" fill="#f6fafc" stroke="#9fb3c4" stroke-width="2"/>
+  <rect x="122" y="180" width="12" height="40" fill="#3a3f45"/>
+  <line x1="150" y1="178" x2="150" y2="192" stroke="#5d7387" stroke-width="1.5"/><line x1="164" y1="178" x2="164" y2="186" stroke="#5d7387" stroke-width="1.5"/><line x1="178" y1="178" x2="178" y2="192" stroke="#5d7387" stroke-width="1.5"/><line x1="192" y1="178" x2="192" y2="186" stroke="#5d7387" stroke-width="1.5"/><line x1="206" y1="178" x2="206" y2="192" stroke="#5d7387" stroke-width="1.5"/><line x1="220" y1="178" x2="220" y2="186" stroke="#5d7387" stroke-width="1.5"/><line x1="234" y1="178" x2="234" y2="192" stroke="#5d7387" stroke-width="1.5"/><line x1="248" y1="178" x2="248" y2="186" stroke="#5d7387" stroke-width="1.5"/><line x1="262" y1="178" x2="262" y2="192" stroke="#5d7387" stroke-width="1.5"/><line x1="276" y1="178" x2="276" y2="186" stroke="#5d7387" stroke-width="1.5"/><line x1="290" y1="178" x2="290" y2="192" stroke="#5d7387" stroke-width="1.5"/>
+  <text x="272" y="212" font-size="12" font-weight="700" fill="#5d7387" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">5 ml</text>
+  <rect x="124" y="182" width="174" height="7" rx="3" fill="url(#brillo)"/>
+  <path d="M300 188 L318 195 V205 L300 212 Z" fill="#e6edf2" stroke="#9fb3c4"/>
+  <rect x="318" y="192" width="16" height="16" rx="2" fill="#2a7f8f"/>
+  <line x1="334" y1="200" x2="374" y2="200" stroke="#8a949e" stroke-width="2.5"/>
+</g>
+</svg>

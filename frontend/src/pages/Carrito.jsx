@@ -9,6 +9,7 @@ import {
 import { ErrorBox, SinDatos, Spinner } from '../components/Spinner.jsx'
 import { useNotificaciones } from '../components/Notificaciones.jsx'
 import ImportesPedido from '../components/pedido/ImportesPedido.jsx'
+import FotoProducto from '../components/catalogo/FotoProducto.jsx'
 import { useAuth } from '../auth.jsx'
 import { TriangleAlert } from 'lucide-react'
 import { Confirmacion } from '../components/ui/Superpuesto.jsx'
@@ -22,6 +23,8 @@ export default function Carrito() {
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const { usuario } = useAuth()
+  // Administración crea pedidos para cualquier clínica: el aviso solo aplica a la cuenta de un cliente
+  const clinicaInactiva = usuario?.clinicaActiva === false
   const esAdmin = usuario?.rol === 'ADMIN'
   const [clinicas, setClinicas] = useState([])
   const [veterinarios, setVeterinarios] = useState([])
@@ -223,10 +226,15 @@ export default function Carrito() {
             {lineas.map((l) => (
               <tr key={l.productoId} className={l.noDisponible || l.cantidad > maximoPermitido(l) ? 'fila-aviso' : undefined}>
                 <td>
-                  {l.nombre}
-                  {l.noDisponible
-                    ? <small className="error-campo">No disponible</small>
-                    : Number.isFinite(maximoPermitido(l)) && <small className="texto-suave">{l.stockDisponible} disponibles</small>}
+                  <div className="carrito-producto">
+                    <FotoProducto codigo={l.codigo} className="foto-producto-mini" />
+                    <div>
+                      {l.nombre}
+                      {l.noDisponible
+                        ? <small className="error-campo">No disponible</small>
+                        : Number.isFinite(maximoPermitido(l)) && <small className="texto-suave">{l.stockDisponible} disponibles</small>}
+                    </div>
+                  </div>
                 </td>
                 <td>{l.codigo}</td>
                 <td>{dinero(l.precio)}</td>
@@ -321,11 +329,14 @@ export default function Carrito() {
         {hayProblemas && (
           <p className="error-campo">Corrige los productos marcados (sin stock suficiente o retirados) para poder continuar.</p>
         )}
+        {clinicaInactiva && (
+          <p className="error-campo">Tu clínica está desactivada: puedes guardar el carrito, pero no crear el pedido.</p>
+        )}
         <div className="acciones-fila">
-          <button type="button" className="btn btn-primario btn-grande" onClick={enviarAFirma} disabled={enviando || hayProblemas}>
+          <button type="button" className="btn btn-primario btn-grande" onClick={enviarAFirma} disabled={enviando || hayProblemas || clinicaInactiva}>
             {enviando ? 'Enviando…' : 'Enviar a firma'}
           </button>
-          <button type="button" className="btn btn-secundario" onClick={guardarBorrador} disabled={enviando || hayProblemas}>
+          <button type="button" className="btn btn-secundario" onClick={guardarBorrador} disabled={enviando || hayProblemas || clinicaInactiva}>
             {enviando ? 'Guardando…' : 'Guardar como borrador'}
           </button>
           <button

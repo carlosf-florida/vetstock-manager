@@ -8,6 +8,7 @@ import Presentacion from './pages/publico/Presentacion.jsx'
 import AccesoNoPermitido from './pages/AccesoNoPermitido.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Catalogo from './pages/Catalogo.jsx'
+import ProductoDetalle from './pages/ProductoDetalle.jsx'
 import Carrito from './pages/Carrito.jsx'
 import MisPedidos from './pages/MisPedidos.jsx'
 import PedidoDetalle from './pages/PedidoDetalle.jsx'
@@ -65,6 +66,7 @@ export default function App() {
         {/* Portal del cliente (también accesible a ADMIN) */}
         <Route path="/inicio" element={<RequiereSesion><Inicio /></RequiereSesion>} />
         <Route path="/catalogo" element={<RequiereSesion><Catalogo /></RequiereSesion>} />
+        <Route path="/catalogo/:id" element={<RequiereSesion><ProductoDetalle /></RequiereSesion>} />
         <Route path="/carrito" element={<RequiereSesion><Carrito /></RequiereSesion>} />
         <Route path="/mis-pedidos" element={<RequiereSesion><MisPedidos /></RequiereSesion>} />
         <Route path="/pedidos/:id" element={<RequiereSesion><PedidoDetalle /></RequiereSesion>} />

@@ -30,7 +30,7 @@ escritorio del almacén); además hay app Android y la web se instala como aplic
 
 ## 2. Recorrido principal en directo (5 min)
 
-1. **`aux.sanroque`**: catálogo → carrito con **3 sacos de pienso y 1 caja de guantes** (el IVA y el total los calcula el servidor) → *Enviar a firma*. Mostrar que el stock queda **reservado** y que la auxiliar no puede firmar.
+1. **`aux.sanroque`**: catálogo (el nombre abre la ficha del producto, con el IVA estimado) → carrito con **3 sacos de pienso y 1 caja de guantes** (el IVA y el total los calcula el servidor) → *Enviar a firma*. Mostrar que el stock queda **reservado** y que la auxiliar no puede firmar.
 2. **`dr.garcia`** (otra ventana): el pedido → *Revisar y firmar* → ve el contenido → dibuja la firma → confirma. Ahora está **Firmado** y bloqueado.
 3. *Pagar* → pasarela de **demostración** → *Simular pago fallido* → *Reintentar* (referencia nueva) → *Simular pago correcto* → **Listo para preparar**.
    Explicar: «El pedido no se marca como pagado por volver a la página de éxito, sino cuando el backend recibe una notificación **firmada con HMAC** y comprueba el importe y la moneda.»
@@ -65,7 +65,7 @@ cuando un pedido está pagado y con firma válida, Odoo lo pasa solo de presupue
 - Administración puede crear pedidos para una clínica (queda «Creado por»), pero **no firma ni paga**.
 - Concurrencia: la reserva es una sola sentencia SQL condicionada. Hay una prueba con dos hilos que se disputan las últimas unidades y solo uno lo consigue.
 - Las reservas sin pago caducan a las 72 h.
-- Una clínica desactivada no crea pedidos ni los envía a firma, pero sigue entrando a ver su historial; no se borra nada.
+- Una clínica desactivada no crea pedidos ni los envía a firma, pero sigue entrando a ver su historial; no se borra nada. Sus usuarios ven un aviso y el carrito no deja enviar (el backend lo rechaza igualmente).
 - La salida, el peso y los bultos son logística interna: la API solo los devuelve a administración.
 
 ## 4. Calidad (1 min)

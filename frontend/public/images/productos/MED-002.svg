@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustración: Meloxicam inyectable 20 ml">
+<defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edf3f9"/><stop offset="1" stop-color="#d4e3f1"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a1ab"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#8a949e"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sombraLado" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F3A5F" stop-opacity="0"/><stop offset="1" stop-color="#0F3A5F" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#fondo)"/>
+<circle cx="335" cy="55" r="95" fill="#fff" opacity=".35"/>
+<ellipse cx="200" cy="262" rx="120" ry="11" fill="#0F3A5F" opacity=".14"/>
+<polygon points="238,150 260,134.6 340,134.6 318,150" fill="#e2ebf3"/>
+<polygon points="318,150 340,134.6 340,244.6 318,260" fill="#c5d4e3"/>
+<rect x="238" y="150" width="80" height="110" fill="#fff"/>
+<rect x="238" y="150" width="80" height="16" fill="#0F3A5F" opacity=".85"/>
+<rect x="170" y="68" width="60" height="16" rx="5" fill="#e3b448"/>
+<rect x="165" y="82" width="70" height="24" rx="4" fill="url(#metal)"/>
+<rect x="176" y="106" width="48" height="12" fill="#d9e5ee"/>
+<path d="M160 132 Q160 118 176 118 H224 Q240 118 240 132 V246 Q240 258 228 258 H172 Q160 258 160 246 Z" fill="#eaf3f9" stroke="#b5c8d8" stroke-width="2"/>
+<rect x="163" y="150" width="74" height="105" rx="10" fill="#f3e3a0" opacity=".75"/>
+<rect x="160" y="168" width="80" height="62" fill="#fff"/>
+<rect x="160" y="168" width="80" height="10" fill="#0F3A5F"/>
+<text x="200" y="199" font-size="12" font-weight="700" fill="#0F3A5F" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Meloxicam</text>
+<text x="200" y="217" font-size="11" font-weight="400" fill="#33506b" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">20 ml</text>
+<rect x="167" y="124" width="9" height="126" rx="4.5" fill="url(#brillo)"/>
+</svg>

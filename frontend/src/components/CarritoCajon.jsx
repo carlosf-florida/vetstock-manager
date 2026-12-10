@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { Cajon } from './ui/Superpuesto.jsx'
+import FotoProducto from './catalogo/FotoProducto.jsx'
 import { dinero, estimarImportesPedido } from '../format.js'
 import {
   EVENTO_CARRITO, cambiarCantidad, leerCarrito, maximoPermitido, quitarDelCarrito, unidadesCarrito,
@@ -56,10 +57,13 @@ export default function CarritoCajon({ abierto, onCerrar }) {
             const excede = l.noDisponible || l.cantidad > maximo
             return (
               <li key={l.productoId} className={excede ? 'con-aviso' : undefined}>
+                <div className="cajon-linea-cabecera">
+                <FotoProducto codigo={l.codigo} className="foto-producto-mini" />
                 <div className="cajon-linea-datos">
                   <strong>{l.nombre}</strong>
                   <span className="texto-suave">{l.codigo}, {dinero(l.precio)} la unidad</span>
                   {excede && <span className="error-campo">{l.noDisponible ? 'Ya no está disponible' : `Solo quedan ${l.stockDisponible}`}</span>}
+                </div>
                 </div>
                 <div className="cajon-linea-acciones">
                   <div className="paso-cantidad" role="group" aria-label={`Cantidad de ${l.nombre}`}>

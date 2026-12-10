@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustración: Dieta renal en lata">
+<defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcf5e8"/><stop offset="1" stop-color="#f0dfbd"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a1ab"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#8a949e"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sombraLado" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F3A5F" stop-opacity="0"/><stop offset="1" stop-color="#0F3A5F" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#fondo)"/>
+<circle cx="335" cy="55" r="95" fill="#fff" opacity=".35"/>
+<ellipse cx="200" cy="262" rx="130" ry="11" fill="#0F3A5F" opacity=".14"/>
+<ellipse cx="155" cy="250" rx="43" ry="10" fill="#8a949e"/>
+<rect x="112" y="180" width="86" height="70" fill="url(#metal)"/>
+<rect x="112" y="192" width="86" height="46" fill="#1E7A4F"/>
+<rect x="112" y="192" width="86" height="6" fill="#fff" opacity=".25"/>
+<text x="155" y="217" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Dieta renal</text>
+<text x="155" y="231" font-size="9" font-weight="400" fill="#dff1e7" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">perro y gato</text>
+<ellipse cx="155" cy="180" rx="43" ry="10" fill="#dfe4e8" stroke="#9aa4ad"/>
+<ellipse cx="155" cy="180" rx="36" ry="6.5" fill="none" stroke="#b5bec6"/>
+<ellipse cx="245" cy="250" rx="43" ry="10" fill="#8a949e"/>
+<rect x="202" y="180" width="86" height="70" fill="url(#metal)"/>
+<rect x="202" y="192" width="86" height="46" fill="#1E7A4F"/>
+<rect x="202" y="192" width="86" height="6" fill="#fff" opacity=".25"/>
+<text x="245" y="217" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Dieta renal</text>
+<text x="245" y="231" font-size="9" font-weight="400" fill="#dff1e7" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">perro y gato</text>
+<ellipse cx="245" cy="180" rx="43" ry="10" fill="#dfe4e8" stroke="#9aa4ad"/>
+<ellipse cx="245" cy="180" rx="36" ry="6.5" fill="none" stroke="#b5bec6"/>
+<ellipse cx="200" cy="178" rx="43" ry="10" fill="#8a949e"/>
+<rect x="157" y="108" width="86" height="70" fill="url(#metal)"/>
+<rect x="157" y="120" width="86" height="46" fill="#1E7A4F"/>
+<rect x="157" y="120" width="86" height="6" fill="#fff" opacity=".25"/>
+<text x="200" y="145" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Dieta renal</text>
+<text x="200" y="159" font-size="9" font-weight="400" fill="#dff1e7" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">perro y gato</text>
+<ellipse cx="200" cy="108" rx="43" ry="10" fill="#dfe4e8" stroke="#9aa4ad"/>
+<ellipse cx="200" cy="108" rx="36" ry="6.5" fill="none" stroke="#b5bec6"/>
+</svg>

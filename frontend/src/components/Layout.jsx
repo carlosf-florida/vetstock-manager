@@ -179,6 +179,12 @@ export default function Layout() {
         {/* Con el panel superpuesto abierto, lo de detrás no recibe foco ni clics */}
         <div className="marco-contenido" inert={abierto && superpuesto ? '' : undefined}>
           <main className="contenido">
+            {usuario?.clinicaActiva === false && (
+              <p className="caja-aviso aviso-clinica" role="status">
+                <strong>{usuario.clinicaNombre} está desactivada.</strong> Puedes consultar tus pedidos, pero no crear
+                pedidos nuevos ni enviarlos a firma. Si crees que es un error, contacta con la distribuidora.
+              </p>
+            )}
             <Outlet />
           </main>
           <footer className="pie">

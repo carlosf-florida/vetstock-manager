@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ilustración: Pienso hipoalergénico 12 kg">
+<defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcf5e8"/><stop offset="1" stop-color="#f0dfbd"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#97a1ab"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#8a949e"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sombraLado" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F3A5F" stop-opacity="0"/><stop offset="1" stop-color="#0F3A5F" stop-opacity=".12"/></linearGradient>
+</defs>
+<rect width="400" height="300" fill="url(#fondo)"/>
+<circle cx="335" cy="55" r="95" fill="#fff" opacity=".35"/>
+<ellipse cx="200" cy="262" rx="140" ry="11" fill="#0F3A5F" opacity=".14"/>
+<path d="M112 98 L288 98 L302 248 Q302 258 292 258 H108 Q98 258 98 248 Z" fill="#c9873b"/>
+<path d="M240 98 L288 98 L302 248 Q302 258 292 258 H262 Z" fill="#000" opacity=".08"/>
+<rect x="106" y="84" width="188" height="22" rx="3" fill="#b2722c"/>
+<line x1="112" y1="95" x2="288" y2="95" stroke="#f3e0c0" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="124" y="122" width="152" height="108" rx="12" fill="#fdf6ea"/>
+<circle cx="200" cy="163" r="13" fill="#1E7A4F"/>
+<ellipse cx="182" cy="143" rx="5" ry="6.5" fill="#1E7A4F"/><ellipse cx="194" cy="136" rx="5" ry="6.5" fill="#1E7A4F"/><ellipse cx="206" cy="136" rx="5" ry="6.5" fill="#1E7A4F"/><ellipse cx="218" cy="143" rx="5" ry="6.5" fill="#1E7A4F"/>
+<text x="200" y="198" font-size="15" font-weight="700" fill="#6b3f12" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">Pienso</text>
+<text x="200" y="215" font-size="11" font-weight="400" fill="#6b3f12" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">hipoalergénico</text>
+<text x="200" y="249" font-size="16" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif">12 kg</text>
+<rect x="316" y="254" width="11" height="8" rx="4" fill="#a8652a"/><rect x="330" y="250" width="11" height="8" rx="4" fill="#a8652a"/><rect x="324" y="242" width="11" height="8" rx="4" fill="#a8652a"/><rect x="72" y="254" width="11" height="8" rx="4" fill="#a8652a"/><rect x="86" y="250" width="11" height="8" rx="4" fill="#a8652a"/><rect x="340" y="256" width="11" height="8" rx="4" fill="#a8652a"/>
+</svg>

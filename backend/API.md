@@ -12,7 +12,7 @@ HTTP: `200` OK · `201` creado · `400` regla de negocio/datos inválidos · `40
 |---|---|---|
 | `POST /api/auth/login` | público | FORMULARIO `application/x-www-form-urlencoded`, `username` y `password`; no JSON |
 | `POST /api/auth/logout` | sesión | Cierra la sesión |
-| `GET /api/auth/me` | sesión | Cuenta, rol y clínica |
+| `GET /api/auth/me` | sesión | Cuenta, rol y clínica; `clinicaActiva` es `false` si administración la ha desactivado y no existe para administración |
 
 ## Productos y stock
 

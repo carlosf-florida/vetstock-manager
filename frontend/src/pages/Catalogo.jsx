@@ -1,11 +1,14 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { CircleCheck, CircleOff, Minus, Plus, Search, ShoppingCart, TriangleAlert, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Minus, Plus, Search, ShoppingCart, X } from 'lucide-react'
 import { api } from '../api.js'
 import { dinero } from '../format.js'
 import { abrirCarrito, anadirAlCarrito } from '../carrito.js'
 import { useNotificaciones } from '../components/Notificaciones.jsx'
 import { ErrorBox, SinDatos } from '../components/Spinner.jsx'
 import { EsqueletoTarjetas } from '../components/ui/Esqueleto.jsx'
+import { disponibilidad } from '../components/catalogo/disponibilidad.js'
+import FotoProducto from '../components/catalogo/FotoProducto.jsx'
 
 const DISPONIBILIDAD = [
   { valor: '', texto: 'Todos' },
@@ -23,16 +26,6 @@ const ORDEN = {
 /** Quita tildes y mayúsculas para que «hipoalergenico» encuentre «Hipoalergénico». */
 function normalizar(texto) {
   return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
-
-function disponibilidad(p) {
-  if (p.activo === false) return { clave: 'retirado', texto: 'No disponible', clase: 'est-cancelado', Icono: CircleOff }
-  const stock = Number(p.stockDisponible)
-  if (!(stock > 0)) return { clave: 'sin-stock', texto: 'Sin stock', clase: 'est-neutro', Icono: CircleOff }
-  if (p.stockMinimo != null && stock <= Number(p.stockMinimo)) {
-    return { clave: 'pocas', texto: `Quedan ${stock}`, clase: 'est-pago-pendiente', Icono: TriangleAlert }
-  }
-  return { clave: 'con-stock', texto: `${stock} disponibles`, clase: 'est-firmado', Icono: CircleCheck }
 }
 
 export default function Catalogo() {
@@ -184,11 +177,14 @@ export default function Catalogo() {
             const cantidad = cantidades[p.id] ?? 1
             return (
               <article key={p.id} className={'tarjeta producto' + (sePuede ? '' : ' producto-inactivo')}>
+                <Link to={`/catalogo/${p.id}`} className="producto-foto-enlace" tabIndex={-1} aria-hidden="true">
+                  <FotoProducto codigo={p.codigo} />
+                </Link>
                 <div className="producto-cabecera">
                   <span className="producto-codigo">{p.codigo}</span>
                   <span className={`etiqueta ${d.clase}`}><d.Icono aria-hidden="true" strokeWidth={2.2} /> {d.texto}</span>
                 </div>
-                <h2 className="producto-nombre">{p.nombre}</h2>
+                <h2 className="producto-nombre"><Link to={`/catalogo/${p.id}`} className="producto-enlace">{p.nombre}</Link></h2>
                 {p.descripcion && <p className="producto-descripcion">{p.descripcion}</p>}
                 {p.categoria && <p className="producto-meta"><span className="chip">{p.categoria}</span></p>}
                 <div className="producto-pie">

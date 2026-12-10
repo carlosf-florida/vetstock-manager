@@ -14,7 +14,6 @@ Actualizado el 10 de diciembre de 2026. Entrega: finales de febrero de 2027.
 | Alta | Ensayar el guion de defensa con los datos recién cargados |
 | Media | Informe Power BI en Desktop sobre las vistas, si hay acceso a Power BI |
 | Media | Definir la regla para productos cuya unidad pesa más de 25 kg (ahora solo se avisa) |
-| Baja | Página de detalle de producto (no existe; la tarjeta del catálogo muestra los datos) |
 | Media | Sustituir los pesos ficticios de la demo por pesos reales de los productos |
 | Media | Confirmar los códigos de las salidas Valencia y Alicante (solo Regional = 14 está confirmado) y la salida habitual del resto de clínicas |
 | Baja | Captura de Odoo con las columnas Bultos y Salida (en esta revisión se comprobó leyendo la página) |

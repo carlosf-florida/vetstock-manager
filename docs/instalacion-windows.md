@@ -143,3 +143,60 @@ No añadas dependencias (como Guice) para tapar ese error: no las necesita el pr
 | `Unknown column 'motivo_cancelacion'` | Base antigua: aplica la migración 007 (apartado 5) |
 | El frontend muestra «Debes iniciar sesión» en bucle | El backend no está en el puerto 8080 (ajusta `BACKEND_URL`) |
 | Acentos mal en los datos | Carga los `.sql` con `--default-character-set=utf8mb4` |
+
+## 9. Llevarlo el día de la presentación
+
+Nada del proyecto depende de otro ordenador ni de un servicio externo: todo corre en Docker en el
+portátil con el que presentes. Hay que llevar tres cosas:
+
+| Qué | Dónde está | Cómo llevarlo |
+|---|---|---|
+| Código | Esta carpeta y GitHub | `git clone` o copia de la carpeta sin `frontend\node_modules` ni `backend\target` |
+| Datos (VetStock y Odoo) | Volúmenes de Docker de este PC | `scripts\copia-seguridad.ps1` (abajo) |
+| Programas (MySQL, Odoo, Java, Node) | Imágenes de Docker | Se construyen con `docker compose up -d --build` (**la primera vez necesita internet**) |
+
+### Hacer la copia de los datos
+
+Con Docker en marcha, desde la carpeta `vetstock-manager`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\copia-seguridad.ps1 -Destino "E:\vetstock"
+```
+
+(`E:` es el pendrive; sin `-Destino` se guarda en `copias-seguridad\`, que Git ignora.)
+Crea una carpeta con fecha con `vetstock.sql` (VetStock), `odoo.dump` (Odoo), `filestore\`
+(adjuntos de Odoo) e `info.txt` (fecha, commit y número de filas). Solo lee: no cambia nada.
+No contiene contraseñas, pero sí los datos de las cuentas: **no la subas a GitHub**.
+
+Para saber si la copia está bien **sin tocar tus datos** (la carga en bases temporales, compara
+las cifras con `info.txt` y borra esas bases):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\restaurar-copia.ps1 -Origen "E:\vetstock\vetstock-AAAA-MM-DD_HHMM" -SoloComprobar
+```
+
+### Preparar el portátil de la presentación (unos días antes, con internet)
+
+1. Instala Docker Desktop y Git, y descarga el proyecto (`git clone` y la rama que vayas a enseñar).
+2. Si tienes un `.env` con tus claves, cópialo del pendrive a la carpeta `vetstock-manager`.
+3. `docker compose up -d --build` y espera a que Odoo esté *healthy* (`docker ps`).
+4. Carga tus datos:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\restaurar-copia.ps1 -Origen "E:\vetstock\vetstock-AAAA-MM-DD_HHMM"
+   ```
+
+   Pide escribir `RESTAURAR`, guarda antes lo que hubiera en `copias-seguridad\antes-de-restaurar`,
+   para el backend y Odoo, carga VetStock, Odoo y sus adjuntos, los vuelve a arrancar y compara las
+   cifras con `info.txt`.
+5. Desconecta el wifi y repite el recorrido del [guion de defensa](guion-defensa.md): así compruebas
+   que no depende de internet.
+
+### El día de la presentación
+
+1. Abre Docker Desktop y espera a que arranque.
+2. En la carpeta `vetstock-manager`: `docker compose up -d`.
+3. Abre <http://localhost:5173> (aplicación) y <http://localhost:8069> (Odoo).
+
+Ten en cuenta que los pedidos **enviados a firma y sin pagar** se cancelan solos a las 72 h; los
+pagados no caducan. Lleva también capturas o un vídeo corto del recorrido como plan B.

@@ -356,6 +356,12 @@ Automatizadas nuevas: `LogisticaSalidasIntegracionTest.expedirPaletConReglas` y 
 
 **No probado en vivo:** impresión en papel de la hoja de carga, expedir un palet con pedidos reales, confirmar una desactivación de usuario y el envío a Odoo en segundo plano con un pago nuevo (para no crear pagos de prueba).
 
+### Copia de seguridad (10 de diciembre de 2026)
+
+Con Windows PowerShell 5.1: `copia-seguridad.ps1` generó 18,2 MB (8 tablas con sus filas en `info.txt`, 433 adjuntos de Odoo, tildes correctas en el volcado). `restaurar-copia.ps1 -SoloComprobar` cargó la copia en bases temporales con las mismas cifras (3 pedidos de venta y 11 contactos en Odoo) y las borró; las bases reales siguieron intactas. Sin escribir `RESTAURAR`, la restauración real se cancela sin cambiar nada.
+
+**No probado:** la restauración real (sustituiría los datos de este equipo) ni la copia en otro ordenador.
+
 ## 3. Guía de comprobación manual (para repetirla)
 
 Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), apartado 4) y sigue el

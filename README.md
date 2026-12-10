@@ -2,8 +2,10 @@
 
 Aplicación web para una distribuidora (ficticia) de productos veterinarios. Tiene
 un **portal para las clínicas** (catálogo, carrito, pedidos, firma del veterinario
-y pago) y un **panel de administración** (clínicas y usuarios, productos y stock,
-pedidos, documentos, bultos, palets, destinos e informes).
+y pago) y un **panel de administración** (resumen con indicadores, clínicas y usuarios,
+productos y stock, pedidos, documentos, bultos, palets, salidas, informes y Odoo).
+En la cabecera, el **Asistente VetStock** responde preguntas guiadas con los datos reales
+de cada perfil (no usa inteligencia artificial).
 
 > Proyecto final individual de 2º DAM. No representa a ninguna empresa real.
 > Los datos son ficticios, la pasarela de pago es **de demostración** (no cobra)
@@ -27,7 +29,7 @@ Pedidos sin pago confirmado a las 72 h se cancelan solos y liberan la reserva.
 
 ## Tecnologías
 
-Java 21 · Spring Boot 4.1 · Maven (wrapper incluido) · MySQL 8 · React 18 + Vite · JUnit 5 + MockMvc · Docker (opcional).
+Java 21 · Spring Boot 4.1 · Maven (wrapper incluido) · MySQL 8 · React 18 + Vite (CSS propio, iconos Lucide, gráficos Recharts, fuente Manrope) · JUnit 5 + MockMvc · Docker (opcional).
 
 ## Puesta en marcha rápida (Windows)
 
@@ -63,13 +65,15 @@ Solo sirven para la demo local; en cualquier otro entorno deben cambiarse.
 
 **Funciona y está probado** (pruebas automáticas y comprobación en el navegador):
 inicio de sesión y permisos por clínica, inicio del cliente, catálogo, carrito por
-usuario limitado al stock, firma del veterinario asignado, pago de demostración con
-confirmación automática, preparación, bultos, palets, expedición, documentos PDF,
-caducidad de reservas e informes.
+usuario limitado al stock, repetir pedido, firma del veterinario asignado, pago de
+demostración con confirmación automática, preparación, bultos, palets (con cierre al
+expedir), expedición, hoja de carga por salida, documentos PDF, caducidad de reservas,
+informes, resumen de administración con gráficos, edición y desactivación de usuarios
+(sin borrado), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
 
 **Pendiente o limitado** (detalle en [docs/pendientes.md](docs/pendientes.md)):
 la pasarela es simulada (sin Redsys/Bizum reales), la firma no tiene validez legal,
-no hay edición ni baja de usuarios, Power BI tiene las vistas preparadas pero no
+no hay edición ni baja de clínicas, Power BI tiene las vistas preparadas pero no
 un informe conectado, y la firma con el dedo no se ha probado en un móvil real.
 
 ## Pruebas
@@ -79,8 +83,8 @@ cd backend
 .\mvnw.cmd test
 ```
 
-90 pruebas automáticas (unitarias + integración contra MySQL real en la base
-`vetstock_test`). Resultados y guía manual: [docs/pruebas.md](docs/pruebas.md).
+135 pruebas automáticas (unitarias + integración contra MySQL real en la base
+`vetstock_test`), todas correctas en la última ejecución (10 de diciembre de 2026). Resultados y guía manual: [docs/pruebas.md](docs/pruebas.md).
 
 ## Documentación
 

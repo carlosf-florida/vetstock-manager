@@ -1,12 +1,15 @@
 # Pendientes
 
-Actualizado el 5 de noviembre de 2026. Entrega: finales de febrero de 2027.
+Actualizado el 10 de diciembre de 2026. Entrega: finales de febrero de 2027.
 
 ## Para la entrega académica (recomendado)
 
 | Prioridad | Tarea |
 |---|---|
 | Alta | Probar la firma con el dedo en un móvil o tableta real |
+| Alta | Imprimir en papel la hoja de carga por salida y revisar los saltos de página (solo se ha visto en pantalla) |
+| Media | Probar en vivo «Expedir palet» con pedidos reales (cubierto por la prueba automática; los palets locales están vacíos) |
+| Media | Probar en un móvil real el panel del Asistente y la cabecera compacta (solo con el modo responsive a 375 px) |
 | Alta | Comprobar la importación en IntelliJ (ver `instalacion-windows.md`, apartado 7) |
 | Alta | Ensayar el guion de defensa con los datos recién cargados |
 | Media | Edición y baja (desactivación) de clínicas en administración (la de usuarios ya está en la página Usuarios) |

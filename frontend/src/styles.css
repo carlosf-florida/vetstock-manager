@@ -725,6 +725,10 @@ input[type="radio"]:focus-visible,
   .cabecera-interior { gap: 0.4rem; padding: 0.4rem 0.7rem; }
   .menu-boton-texto { display: none; }
   .boton-salir-texto { display: none; }
+  /* Con asistente, carrito y salir no cabe también el avatar: el nombre ya aparece en el inicio */
+  .usuario-info { display: none; }
+  .cabecera-derecha { gap: 0.3rem; }
+  .cabecera-derecha .carrito-acceso, .cabecera-derecha .btn-fantasma { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
 
 /* ============ Portada (login) ============ */

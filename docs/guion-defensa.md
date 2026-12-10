@@ -31,7 +31,7 @@ integración opcional.
 3. *Pagar* → pasarela de **demostración** → *Simular pago fallido* → *Reintentar* (referencia nueva) → *Simular pago correcto* → **Listo para preparar**.
    Explicar: «El pedido no se marca como pagado por volver a la página de éxito, sino cuando el backend recibe una notificación **firmada con HMAC** y comprueba el importe y la moneda.»
 4. **`admin`**: Pedidos (columnas de firma, pago, salida, peso y bultos) → abrir el pedido → *Iniciar preparación* → sección «Peso y bultos»: **38,1 kg → 2 bultos** → *Marcar como preparado*: se crean solos `VSM-{pedido}-B1` y `B2`, y toma la salida habitual **14 - Regional**.
-5. **Bultos**: asignar los dos bultos a un palet de la salida 14 - Regional (si hace falta, crearlo en Palets) → *Expedir* → en Stock se ve que el físico baja una sola vez.
+5. **Bultos**: asignar los dos bultos a un palet de la salida 14 - Regional (si hace falta, crearlo en Palets) → en el pedido, *Expedir* → en Stock se ve que el físico baja una sola vez → en Palets, *Expedir palet* registra la salida del camión (solo se habilita cuando todos sus pedidos están expedidos y no vuelve a tocar el stock).
 
 ## 2b. Firma y pago separados (1 min)
 
@@ -39,7 +39,9 @@ Admin → Pedidos: «Pagados pendientes de firma», «Firmados y pagados» y «O
 Explicar: «Se puede pagar antes o después de firmar, pero pagado no basta: hace falta la firma
 VÁLIDA del veterinario asignado sobre el contenido actual. Lo decide una regla fija en el backend
 (`AutorizacionPedido`), no una IA.»
-En Administración, la pestaña «Por salida» separa los pedidos por salida y permite imprimir el listado para comprobarlos en el almacén.
+En Administración, la pestaña «Por salida» separa los pedidos por salida e imprime una hoja de carga por salida, con totales y espacio para firmar.
+El **Resumen** de administración muestra la cola de trabajo (cada tarjeta abre la lista con el mismo criterio), las reservas que caducan, el stock crítico y gráficos de importe por salida y por clínica.
+El botón **Asistente** de la cabecera responde, por ejemplo, «¿Por qué no avanza mi pedido?» con lo que falta en cada pedido. No es IA: son consultas fijas con los permisos de cada perfil; como auxiliar no aparecen las preguntas de administración.
 En Odoo → Sales → Orders aparecen las mismas dos listas, con *Bultos*, *Salida* y *Peso (kg)*, y un apartado más, «Pedidos por salida»;
 cuando un pedido está pagado y con firma válida, Odoo lo pasa solo de presupuesto a pedido de venta.
 
@@ -53,7 +55,7 @@ cuando un pedido está pagado y con firma válida, Odoo lo pasa solo de presupue
 
 ## 4. Calidad (1 min)
 
-- `mvnw.cmd test` → **90 pruebas**, incluidas las de integración contra MySQL real que recorren todo el flujo y los límites de los bultos (25 kg → 1; 25,01 kg → 2).
+- `mvnw.cmd test` → **135 pruebas**, incluidas las de integración contra MySQL real que recorren todo el flujo y los límites de los bultos (25 kg → 1; 25,01 kg → 2).
 - Las pruebas encontraron errores reales, ya corregidos: el script SQL no se podía repetir, editar líneas fallaba y editar un producto desde su pantalla daba error. Revisar los registros de la aplicación descubrió otro: con dos o más reservas vencidas, la caducidad fallaba; ahora hay una prueba que lo cubre.
 
 ## 5. Límites honestos (1 min)

@@ -62,7 +62,7 @@ implementado y comprobado a mano en el navegador; **Parcial**; **Pendiente**.
 | RF-16 | Caducidad de reservas sin pago (72 h) | Hecho |
 | RF-17 | Documentos PDF ≤ 10 MB con permisos | Hecho |
 | RF-18 | Búsqueda de pedidos por número, clínica, fecha y estado; firma y pago visibles | Hecho (manual) |
-| RF-19 | Gestión de clínicas, veterinarios, auxiliares y responsable | Parcial: alta y asignación; no hay edición ni baja de usuarios |
+| RF-19 | Gestión de clínicas, veterinarios, auxiliares y responsable | Parcial: alta, asignación, edición y desactivación de usuarios (sin borrado, página Usuarios); falta editar y dar de baja clínicas |
 | RF-20 | Productos (con peso por unidad), movimientos de stock y avisos de stock bajo | Hecho (manual; edición del peso con prueba automática) |
 | RF-21 | Informes con datos reales (gráficos propios en React) | Hecho (manual) |
 | RF-22 | Datos preparados para Power BI (vistas SQL) | Hecho; conexión con Power BI pendiente de licencia (ver `power-bi.md`) |

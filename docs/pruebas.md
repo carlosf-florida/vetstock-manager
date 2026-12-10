@@ -19,8 +19,11 @@ Variables opcionales para la base de pruebas: `TEST_DB_URL`, `TEST_DB_USER`, `TE
 
 ### Última ejecución registrada
 
-- Fecha: 5 de noviembre de 2026 · Windows 11 · Temurin JDK 21.0.8 · MySQL 8.4 (Docker).
-- Resultado: **122 pruebas, 0 fallos, 0 errores, 0 omitidas** (9 de noviembre de 2026).
+- Fecha: 10 de diciembre de 2026 · Windows 11 · MySQL 8.4 (Docker).
+- Resultado: **135 pruebas, 0 fallos, 0 errores, 0 omitidas**.
+- Una ejecución anterior el mismo día dio 2 errores de conexión con MySQL porque se reconstruyó el
+  contenedor del backend a la vez; repetida sin tocar Docker, todo correcto. No era un fallo del código.
+- Historial: 122 pruebas el 9 de noviembre de 2026; 132 tras pasar Odoo a segundo plano.
 - La prueba de concurrencia se repitió 3 veces seguidas con el mismo resultado.
 
 ### Correspondencia con las pruebas pedidas
@@ -325,6 +328,34 @@ Con Docker, MySQL y Odoo reales y con imágenes ficticias generadas en el navega
 
 **No probado en vivo:** aprobar una solicitud con documento, para no crear otra clínica de prueba; está cubierto por las pruebas automáticas.
 
+## 2k. Rediseño SaaS: administración, asistente y recorrido por perfiles (en vivo, 10 de diciembre de 2026)
+
+Con Docker (MySQL, Odoo y el backend reconstruido con la última versión) y el frontend de desarrollo.
+Sin crear pedidos, pagos ni firmas nuevos: solo lectura y diálogos abiertos y cancelados.
+Automatizadas nuevas: `LogisticaSalidasIntegracionTest.expedirPaletConReglas` y `AsistenteIntegracionTest` (2).
+
+| Prueba | Resultado |
+|---|---|
+| Sin sesión: `/`, `/catalogo`, `/admin` | La web pública se ve; las rutas privadas llevan al inicio de sesión |
+| Auxiliar (San Roque): inicio, catálogo, mis pedidos, pedidos #26 y #27, carrito | Cargan sin errores; `/admin` y `/admin/usuarios` muestran «Acceso no permitido» |
+| Auxiliar por API | Solo ve los pedidos de su clínica; salida y bultos llegan vacíos aunque el pedido #27 tiene salida; `/api/bultos`, `/api/usuarios` y `/api/dashboard/kpis` → 403 |
+| Veterinario (Dr. García): inicio, mis pedidos, pedido #26 | Ve «Revisar y firmar» (no se firmó para no crear datos) |
+| Móvil 375 px (pedido #26) | Sin desplazamiento horizontal. **Error encontrado:** el botón «Salir» quedaba cortado al añadir el Asistente; corregido ocultando el avatar en pantallas muy estrechas |
+| Administración: las 15 pantallas (resumen, productos, stock, clínicas, solicitudes, usuarios, pedidos, por salida, detalle #26 y #27, bultos, palets, salidas, informes, Odoo) | Cargan sin mensajes de error ni errores de JavaScript; una ruta inexistente lleva a la portada |
+| Resumen | Indicadores del servidor, reservas por caducar, stock crítico (3 productos) y gráficos de importe por salida y por clínica |
+| Usuarios | 6 cuentas; búsqueda y filtros; «Desactivar» abre la confirmación (cancelada); el email no válido se rechaza antes de enviar; no se puede desactivar la propia cuenta |
+| Palets | Los 3 palets locales están vacíos: «Expedir palet» desactivado con el motivo |
+| Por salida | Hoja con totales de pedidos, bultos y peso por salida (vista en pantalla) |
+| Asistente, auxiliar | 8 preguntas; «¿Por qué no avanza mi pedido?» → pedido #26, falta la firma de Dr. Antonio García; el enlace abre el pedido y cierra el panel |
+| Asistente, veterinario | «¿Qué pedidos esperan mi firma?» → pedido #26, ya pagado |
+| Asistente, administración | Listos para preparar: #27; pagados sin firma: #26; stock crítico: 3; palets listos: ninguno; Odoo: ninguno pendiente |
+| Asistente, pregunta de otro rol | 404 |
+| Build del frontend | Correcto; el resumen (con Recharts) se descarga aparte: el paquete principal pasa de 834 kB a 395 kB |
+
+**Solo en las pruebas automáticas:** expedir un palet vacío o con pedidos sin expedir (400 con sus números), expedirlo dos veces, aislamiento del asistente entre clínicas y su paso de «pagado sin firma» a «listo para preparar».
+
+**No probado en vivo:** impresión en papel de la hoja de carga, expedir un palet con pedidos reales, confirmar una desactivación de usuario y el envío a Odoo en segundo plano con un pago nuevo (para no crear pagos de prueba).
+
 ## 3. Guía de comprobación manual (para repetirla)
 
 Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), apartado 4) y sigue el
@@ -333,7 +364,7 @@ Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), aparta
 - Móvil: abre la aplicación con el modo responsive del navegador (375 px) y firma con el dedo o simulando táctil.
 - Entra como `aux.mediterraneo` e intenta abrir `/pedidos/2` → acceso denegado.
 - Sube un PDF como admin en un pedido (pestaña Documentos) y descárgalo como `aux.sanroque`.
-- Admin → Bultos → registra un bulto del pedido → en el pedido, «Marcar como preparado» (toma la salida de la clínica) → Palets → crea un palet con esa misma salida → asigna el bulto → «Expedir» → el stock físico baja en Admin → Stock.
+- Admin → Bultos → registra un bulto del pedido → en el pedido, «Marcar como preparado» (toma la salida de la clínica) → Palets → crea un palet con esa misma salida → asigna el bulto → en el pedido, «Expedir» → el stock físico baja en Admin → Stock → en Palets, «Expedir palet» (antes de expedir el pedido aparece desactivado con su número).
 
 ## 4. No comprobado (pendiente)
 

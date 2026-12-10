@@ -44,9 +44,10 @@ frontend/src
 ├── carrito.js          Carrito por usuario en localStorage (añadir, cantidades, stock)
 ├── format.js           Formato de moneda y fechas, nombres de estados, estimación de IVA
 ├── pedidoEstado.js     Quién puede firmar o pagar (solo para mostrar botones)
-├── styles.css          Estilos de toda la aplicación (colores en :root)
-├── components/         Piezas reutilizables: Layout (cabecera), Notificaciones, Tabla, Badges…
-│   └── pedido/         Partes del detalle de un pedido: líneas, firma, pago, documentos
+├── styles.css          Estilos de toda la aplicación (tokens de color, radios y fuente en :root)
+├── components/         Piezas reutilizables: Layout (cabecera), Asistente, Notificaciones, Tabla, Badges…
+│   ├── ui/             Modal, Cajon (panel lateral), Confirmacion, useConfirmacion, esqueletos de carga
+│   └── pedido/         Partes del detalle de un pedido: ciclo, líneas, firma, pago, documentos, hoja por salida
 └── pages/              Pantallas: Inicio, Catalogo, Carrito, MisPedidos, PedidoDetalle…
     └── admin/          Pantallas de administración
 ```
@@ -63,6 +64,9 @@ frontend/src
 | Reglas del carrito (stock, cantidades, por usuario) | `frontend/src/carrito.js` |
 | Pantalla del carrito y creación del pedido | `frontend/src/pages/Carrito.jsx` |
 | Avisos breves («se ha añadido…») | `frontend/src/components/Notificaciones.jsx` |
+| Pedir confirmación antes de una acción | `frontend/src/components/ui/useConfirmacion.jsx` (nunca `window.confirm`) |
+| Preguntas y respuestas del Asistente | `backend/.../service/AsistenteService.java` (catálogo `Tema` y permisos por rol) y `frontend/src/components/Asistente.jsx` |
+| Resumen de administración y gráficos | `frontend/src/pages/admin/Dashboard.jsx` (datos de `/api/dashboard/kpis`) |
 | Formato de euros | `frontend/src/format.js` (`dinero`) |
 | Productos (datos) | `backend/.../service/ProductoService.java`, tabla `productos` |
 | Reglas de pedidos (stock, firma, estados) | `backend/.../service/PedidoService.java`, `enums/EstadoPedido.java` |
@@ -111,7 +115,7 @@ Petición típica: `Controller` (HTTP) → `Service` (reglas de negocio, transac
 | **Adaptador (Adapter) 2: ERP** | `odoo/OdooConnector.java` (+ `OdooSimuladoConnector` / `OdooJsonRpcConnector`) | Integración con el ERP **Odoo** elegida por configuración: simulado sin servidor o real por JSON-RPC |
 | **Máquina de estados** | `enums/EstadoPedido.java` | Las transiciones válidas del pedido están definidas en una sola clase (`puedePasarA`); el resto del código la consulta y no puede "saltarse" estados |
 | **Inyección de dependencias** | Todo el backend | Spring construye e inyecta los servicios y repositorios; facilita pruebas y sustitución de componentes |
-| **Fachada** | `service/DashboardService`, `InformeService` | Reúnen datos de varios repositorios en una sola respuesta simple para la vista |
+| **Fachada** | `service/DashboardService`, `InformeService`, `AsistenteService` | Reúnen datos de varios repositorios en una sola respuesta simple para la vista. El asistente no es IA: cada pregunta es una consulta fija con los permisos del rol |
 | **Proxy** | `vite.config.js` (desarrollo) | El servidor de Vite reenvía `/api` al backend |
 
 ### El adaptador de pagos (detallado)

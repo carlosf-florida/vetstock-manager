@@ -4,6 +4,7 @@ import { api } from '../../api.js'
 import { fecha, kg } from '../../format.js'
 import { ErrorBox, Spinner } from '../Spinner.jsx'
 import { useNotificaciones } from '../Notificaciones.jsx'
+import { useConfirmacion } from '../ui/useConfirmacion.jsx'
 
 // Estados en los que administración puede asignar o cambiar la salida (nunca expedido o cancelado)
 const ESTADOS_CON_SALIDA_EDITABLE = ['LISTO_PREPARAR', 'EN_PREPARACION', 'PREPARADO']
@@ -14,6 +15,7 @@ const ESTADOS_CON_SALIDA_EDITABLE = ['LISTO_PREPARAR', 'EN_PREPARACION', 'PREPAR
  */
 export default function LogisticaPedido({ pedido, onCambio }) {
   const [bultos, setBultos] = useState(null)
+  const [confirmar, dialogo] = useConfirmacion()
   const [salidas, setSalidas] = useState([])
   const [error, setError] = useState(null)
   const [salidaElegida, setSalidaElegida] = useState('')
@@ -50,7 +52,7 @@ export default function LogisticaPedido({ pedido, onCambio }) {
   }
 
   async function eliminarBulto(b) {
-    if (!window.confirm(`¿Eliminar el bulto ${b.identificador}? Sobra respecto al peso del pedido.`)) return
+    if (!(await confirmar({ titulo: `Eliminar el bulto ${b.identificador}`, texto: 'Sobra respecto al peso del pedido. El bulto se borra de la lista de este pedido; el pedido y su stock no cambian.', accion: 'Eliminar bulto', peligro: true }))) return
     try {
       await api.delete(`/api/bultos/${b.id}`)
       notificar({ texto: `Bulto ${b.identificador} eliminado.` })
@@ -61,7 +63,7 @@ export default function LogisticaPedido({ pedido, onCambio }) {
   }
 
   async function sacarDePalet(b) {
-    if (!window.confirm(`¿Sacar el bulto ${b.identificador} del palet ${b.paletIdentificador}?`)) return
+    if (!(await confirmar({ titulo: `Sacar el bulto ${b.identificador} del palet`, texto: `Deja de estar en el palet ${b.paletIdentificador}. Podrás asignarlo a otro palet de su misma salida.`, accion: 'Sacar del palet' }))) return
     try {
       await api.patch(`/api/bultos/${b.id}/quitar-palet`)
       notificar({ texto: `Bulto ${b.identificador} fuera del palet.` })
@@ -197,6 +199,7 @@ export default function LogisticaPedido({ pedido, onCambio }) {
           )}
         </>
       )}
+      {dialogo}
     </div>
   )
 }

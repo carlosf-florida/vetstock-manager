@@ -99,13 +99,13 @@ export default function AdminOdoo() {
             </li>
           </ul>
           <div className="acciones-fila">
-            <button className="boton" disabled={ocupado} onClick={() => ejecutar('/api/odoo/probar-conexion', 'Comprobando...')}>
+            <button type="button" className="btn btn-secundario" disabled={ocupado} onClick={() => ejecutar('/api/odoo/probar-conexion', 'Comprobando...')}>
               Probar conexión
             </button>
-            <button className="boton" disabled={ocupado} onClick={() => ejecutar('/api/odoo/sincronizar/productos', 'Sincronizando...')}>
+            <button type="button" className="btn btn-secundario" disabled={ocupado} onClick={() => ejecutar('/api/odoo/sincronizar/productos', 'Sincronizando...')}>
               Sincronizar productos
             </button>
-            <button className="boton" disabled={ocupado} onClick={() => ejecutar('/api/odoo/sincronizar/clientes', 'Sincronizando...')}>
+            <button type="button" className="btn btn-secundario" disabled={ocupado} onClick={() => ejecutar('/api/odoo/sincronizar/clientes', 'Sincronizando...')}>
               Sincronizar clientes
             </button>
           </div>

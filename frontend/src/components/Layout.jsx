@@ -4,7 +4,7 @@ import { useAuth } from '../auth.jsx'
 import { ROLES } from '../format.js'
 import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO, unidadesCarrito } from '../carrito.js'
 import CarritoCajon from './CarritoCajon.jsx'
-import { Boxes, Building2, ChartColumn, ClipboardList, House, Layers, LayoutDashboard, LogOut, Menu, Package, PawPrint, ReceiptText, RefreshCw, ShoppingCart, Store, Truck, UserPlus, Warehouse } from 'lucide-react'
+import { Boxes, Building2, ChartColumn, ClipboardList, House, Layers, LayoutDashboard, LogOut, Menu, Package, PawPrint, ReceiptText, RefreshCw, ShoppingCart, Store, Truck, UserPlus, Users, Warehouse } from 'lucide-react'
 import MenuLateral, { GrupoMenu, usePantallaPequena } from './MenuLateral.jsx'
 
 // Preferencia de interfaz de este navegador (abierto o cerrado en escritorio); no guarda datos personales
@@ -21,6 +21,7 @@ const ADMINISTRACION = [
   { to: '/admin/stock', Icono: Warehouse, texto: 'Stock' },
   { to: '/admin/clinicas', Icono: Building2, texto: 'Clínicas' },
   { to: '/admin/solicitudes', Icono: UserPlus, texto: 'Solicitudes de alta' },
+  { to: '/admin/usuarios', Icono: Users, texto: 'Usuarios' },
   { to: '/admin/pedidos', Icono: ReceiptText, texto: 'Pedidos' },
   { to: '/admin/bultos', Icono: Package, texto: 'Bultos' },
   { to: '/admin/palets', Icono: Layers, texto: 'Palets' },

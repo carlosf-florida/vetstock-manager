@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api.js'
+import { RefreshCw } from 'lucide-react'
 import { dinero } from '../../format.js'
 import GraficoBarras from '../../components/GraficoBarras.jsx'
 import { Spinner, ErrorBox, SinDatos } from '../../components/Spinner.jsx'
@@ -66,11 +67,11 @@ export default function AdminInformes() {
       <h1>Informes</h1>
       <p className="texto-suave">Los seis informes del sistema, calculados con los datos reales del prototipo.</p>
       <div className="acciones-fila">
-        <button type="button" className="btn btn-secundario" onClick={cargar} disabled={cargando}>🔄 Recalcular informes</button>
+        <button type="button" className="btn btn-secundario" onClick={cargar} disabled={cargando}><RefreshCw size={16} aria-hidden="true" /> Recalcular informes</button>
       </div>
 
       {/* 1. Productos más vendidos */}
-      <SeccionInforme titulo="🏆 Productos más vendidos" descripcion="Unidades e importe facturado por producto."
+      <SeccionInforme titulo="Productos más vendidos" descripcion="Unidades e importe facturado por producto."
         cargando={cargando} error={errores.productosTop}>
         {productosTop.length === 0 ? <SinDatos mensaje="Todavía no hay ventas registradas." /> : (
           <>
@@ -99,7 +100,7 @@ export default function AdminInformes() {
       </SeccionInforme>
 
       {/* 2. Pedidos por mes */}
-      <SeccionInforme titulo="📅 Pedidos por mes" descripcion="Número de pedidos e importe de cada mes."
+      <SeccionInforme titulo="Pedidos por mes" descripcion="Número de pedidos e importe de cada mes."
         cargando={cargando} error={errores.pedidosPorMes}>
         {porMes.length === 0 ? <SinDatos mensaje="Todavía no hay pedidos por mes." /> : (
           <>
@@ -128,7 +129,7 @@ export default function AdminInformes() {
       </SeccionInforme>
 
       {/* 3. Stock bajo */}
-      <SeccionInforme titulo="⚠️ Productos con stock bajo" descripcion="Productos en o por debajo de su stock mínimo."
+      <SeccionInforme titulo="Productos con stock bajo" descripcion="Productos en o por debajo de su stock mínimo."
         cargando={cargando} error={errores.stockBajo}>
         {stockBajo.length === 0 ? <SinDatos mensaje="Ningún producto está por debajo de su stock mínimo. ¡Bien!" /> : (
           <div className="tabla-scroll">
@@ -139,7 +140,7 @@ export default function AdminInformes() {
                   <tr key={p.id ?? i}>
                     <td>{elegir(p, ['codigo'], '—')}</td>
                     <td>{elegir(p, ['nombre', 'productoNombre'], '—')}</td>
-                    <td><span className="etiqueta est-pago-fallado"><span aria-hidden="true">⚠️</span> {elegir(p, ['stockDisponible'], '—')}</span></td>
+                    <td><span className="etiqueta est-pago-fallado">{elegir(p, ['stockDisponible'], '—')}</span></td>
                     <td>{elegir(p, ['stockMinimo'], '—')}</td>
                   </tr>
                 ))}
@@ -211,7 +212,7 @@ export default function AdminInformes() {
       </SeccionInforme>
 
       {/* 6. Por destinos */}
-      <SeccionInforme titulo="🚚 Pedidos y bultos por destino" descripcion="Volumen de expedición por destino."
+      <SeccionInforme titulo="Pedidos y bultos por salida" descripcion="Volumen de expedición por destino."
         cargando={cargando} error={errores.destinos}>
         {destinos.length === 0 ? <SinDatos mensaje="Todavía no hay expediciones por destino." /> : (
           <>

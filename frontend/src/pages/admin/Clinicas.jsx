@@ -244,8 +244,8 @@ export default function AdminClinicas() {
                     </select>
                   ) },
                   { key: 'activa', label: 'Estado', render: (c) => c.activa === false
-                    ? <span className="etiqueta est-cancelado">⛔ Inactiva</span>
-                    : <span className="etiqueta est-expedido">🟢 Activa</span> },
+                    ? <span className="etiqueta est-cancelado">Inactiva</span>
+                    : <span className="etiqueta est-expedido">Activa</span> },
                 ]}
                 filas={clinicas || []}
                 claveFila={(c) => c.id}

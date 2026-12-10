@@ -104,8 +104,8 @@ export default function AdminStock() {
               <label className="campo">
                 <span>Tipo de movimiento</span>
                 <select className="input" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-                  <option value="entrada">📥 Entrada</option>
-                  <option value="salida">📤 Salida</option>
+                  <option value="entrada">Entrada</option>
+                  <option value="salida">Salida</option>
                 </select>
               </label>
               <label className="campo">
@@ -121,7 +121,7 @@ export default function AdminStock() {
             </label>
             <div className="acciones-fila">
               <button type="submit" className="btn btn-primario" disabled={guardando}>
-                {guardando ? 'Registrando…' : tipo === 'entrada' ? '📥 Registrar entrada' : '📤 Registrar salida'}
+                {guardando ? 'Registrando…' : tipo === 'entrada' ? 'Registrar entrada' : 'Registrar salida'}
               </button>
             </div>
           </form>
@@ -134,8 +134,8 @@ export default function AdminStock() {
           { key: 'fecha', label: 'Fecha', render: (m) => fecha(m.fecha) },
           { key: 'producto', label: 'Producto', render: (m) => m.nombreProducto || m.productoNombre || m.productoId || '—' },
           { key: 'tipo', label: 'Tipo', render: (m) => m.tipo === 'ENTRADA' || m.tipo === 'entrada'
-            ? <span className="etiqueta est-expedido"><span aria-hidden="true">📥</span> Entrada</span>
-            : <span className="etiqueta est-pago-fallado"><span aria-hidden="true">📤</span> Salida</span> },
+            ? <span className="etiqueta est-expedido">Entrada</span>
+            : <span className="etiqueta est-pago-fallado">Salida</span> },
           { key: 'cantidad', label: 'Cantidad' },
           { key: 'motivo', label: 'Motivo' },
           { key: 'usuario', label: 'Usuario', render: (m) => m.username || m.usuario || '—', soloEscritorio: true },

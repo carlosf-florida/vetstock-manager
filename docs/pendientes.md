@@ -9,10 +9,8 @@ Actualizado el 5 de noviembre de 2026. Entrega: finales de febrero de 2027.
 | Alta | Probar la firma con el dedo en un móvil o tableta real |
 | Alta | Comprobar la importación en IntelliJ (ver `instalacion-windows.md`, apartado 7) |
 | Alta | Ensayar el guion de defensa con los datos recién cargados |
-| Media | Edición y baja (desactivación) de usuarios y clínicas en administración |
-| Media | Marcar un palet como expedido desde la interfaz (el endpoint existe: `PATCH /api/palets/{id}/expedir`) |
+| Media | Edición y baja (desactivación) de clínicas en administración (la de usuarios ya está en la página Usuarios) |
 | Media | Informe Power BI en Desktop sobre las vistas, si hay acceso a Power BI |
-| Media | Hacer la sincronización con Odoo en segundo plano: ahora se ejecuta dentro de la petición y confirmar un pago tarda más mientras Odoo responde |
 | Media | Definir la regla para productos cuya unidad pesa más de 25 kg (ahora solo se avisa) |
 | Baja | Página de detalle de producto (no existe; la tarjeta del catálogo muestra los datos) |
 | Media | Sustituir los pesos ficticios de la demo por pesos reales de los productos |

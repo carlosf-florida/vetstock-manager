@@ -216,7 +216,7 @@ export default function AdminProductos() {
           { key: 'precio', label: 'Precio', render: (p) => dinero(p.precio) },
           { key: 'pesoUnitarioKg', label: 'Peso/ud.', render: (p) => (p.pesoUnitarioKg != null ? `${kg(p.pesoUnitarioKg)} kg` : <span className="etiqueta est-pago-pendiente">Sin peso</span>) },
           { key: 'stockDisponible', label: 'Stock disp.', render: (p) => `${p.stockDisponible ?? '—'}${p.stockReservado ? ` (${p.stockReservado} res.)` : ''}` },
-          { key: 'aviso', label: 'Avisos', render: (p) => (<><BadgeStockBajo bajo={p.stockBajo ?? (p.stockDisponible <= p.stockMinimo)} /> {p.activo === false && <span className="etiqueta est-cancelado">⛔ Inactivo</span>}</>) },
+          { key: 'aviso', label: 'Avisos', render: (p) => (<><BadgeStockBajo bajo={p.stockBajo ?? (p.stockDisponible <= p.stockMinimo)} /> {p.activo === false && <span className="etiqueta est-cancelado">Inactivo</span>}</>) },
           { key: 'activo', label: 'Estado', render: (p) => <BadgeActivo activo={p.activo} /> },
           {
             key: 'acciones',

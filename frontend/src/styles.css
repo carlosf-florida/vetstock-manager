@@ -952,3 +952,58 @@ input[type="radio"]:focus-visible,
 .enlace-volver { display: inline-flex; align-items: center; gap: 0.35rem; }
 .titulo-con-icono { display: flex; align-items: center; gap: 0.5rem; }
 .titulo-con-icono svg { color: var(--azul, #0F3A5F); flex: none; }
+
+/* ----- Panel de administración ----- */
+.panel-subtitulo { font-size: 1rem; margin: 1.2rem 0 0.6rem; color: var(--texto-suave); font-weight: 650; }
+.metrica-destacada { border-color: var(--verde); background: var(--verde-100); }
+.metrica-destacada .metrica-icono, .metrica-destacada .metrica-valor { color: var(--verde-oscuro); }
+.panel-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.panel-dos > .tarjeta { margin: 0; min-width: 0; }
+.panel-dos h2 { margin-top: 0; }
+.panel-vacio { display: flex; align-items: center; gap: 0.45rem; color: var(--verde-oscuro); margin: 0.4rem 0; }
+.panel-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.panel-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.8rem; padding: 0.55rem 0; border-top: 1px solid var(--linea-suave); align-items: baseline; }
+.panel-lista li:first-child { border-top: 0; }
+.panel-lista li > :nth-child(2):not(:last-child) { grid-column: 1; color: var(--texto-suave); font-size: 0.9rem; }
+.panel-lista-dato { grid-column: 2; grid-row: 1; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.panel-lista-dato.aviso { color: var(--ambar); }
+.panel-lista-dato.peligro { color: var(--peligro); }
+.enlace-flecha { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; }
+.grafico .recharts-surface { overflow: visible; }
+.grafico-tabla { margin-top: 0.6rem; }
+.grafico-tabla summary { cursor: pointer; color: var(--tinta); font-weight: 600; font-size: 0.9rem; }
+.grafico-tooltip { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-control); padding: 0.45rem 0.65rem; box-shadow: var(--sombra-flotante); display: grid; gap: 0.1rem; font-size: 0.85rem; }
+@media (max-width: 860px) { .panel-dos { grid-template-columns: 1fr; } }
+
+/* ----- Usuarios (admin) ----- */
+.filtros-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0; }
+.filtros-fila > .input { width: auto; }
+.campo-busqueda { position: relative; flex: 1 1 280px; display: flex; align-items: center; }
+.campo-busqueda svg { position: absolute; left: 0.7rem; color: var(--texto-suave); pointer-events: none; }
+.campo-busqueda .input { width: 100%; padding-left: 2.1rem; }
+.casilla { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; cursor: pointer; }
+.bloque { display: block; }
+.fila-inactiva td { color: var(--texto-suave); background: var(--lienzo); }
+.acciones-celda { white-space: nowrap; }
+.acciones-celda .btn + .btn { margin-left: 0.35rem; }
+
+/* ----- Hoja de carga por salida ----- */
+.hoja-carga-titulo { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.hoja-carga-titulo h2 { margin: 0; }
+.hoja-carga-totales { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0.6rem 0 0.8rem; }
+.hoja-carga-totales div { display: flex; flex-direction: column; }
+.hoja-carga-totales dt { font-size: 0.8rem; color: var(--texto-suave); }
+.hoja-carga-totales dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media print {
+  .hoja-carga { break-after: page; break-inside: auto; }
+  .hoja-carga:last-child { break-after: auto; }
+  .hoja-carga-titulo { border-bottom: 2px solid #000; padding-bottom: 4px; }
+  .hoja-carga-titulo .solo-imprimir { display: inline; font-weight: 400; font-size: 9pt; }
+  .hoja-carga-marca { display: block !important; font-size: 9pt !important; }
+  .hoja-carga-totales dt { color: #000; }
+  .hoja-carga-totales dd { font-size: 13pt; }
+  .tabla thead { display: table-header-group; }
+  .tabla tr { break-inside: avoid; }
+  .hoja-carga-firmas.solo-imprimir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .hoja-carga-firmas span { border-top: 1px solid #000; padding-top: 4px; font-size: 9pt; font-weight: 400; }
+}

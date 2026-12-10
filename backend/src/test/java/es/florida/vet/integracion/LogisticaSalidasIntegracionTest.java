@@ -150,6 +150,35 @@ class LogisticaSalidasIntegracionTest extends IntegracionBase {
         patchJson(admin, "/api/bultos/" + bultoId + "/quitar-palet", null).andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName("expedir palet: no vacío, solo con todos sus pedidos expedidos y una sola vez")
+    void expedirPaletConReglas() throws Exception {
+        MockHttpSession admin = admin();
+        long vacio = json(postJson(admin, "/api/palets", "{\"identificador\":\"LS-VACIO\",\"destinoId\":3}")).get("id").asLong();
+        assertTrue(json(patchJson(admin, "/api/palets/" + vacio + "/expedir", null).andExpect(status().isBadRequest()))
+                .get("mensaje").asText().contains("no tiene bultos"));
+
+        long id = pedidoEnPreparacion(auxSanRoque(), drGarcia(), 10);
+        bulto(id, "LS-E-" + id);
+        patchJson(admin, "/api/pedidos/" + id + "/preparar", null).andExpect(status().isOk());
+        long palet = json(postJson(admin, "/api/palets", "{\"identificador\":\"LS-EXP-" + id + "\",\"destinoId\":3}")).get("id").asLong();
+        long bultoId = json(getJson(admin, "/api/bultos?pedidoId=" + id)).get(0).get("id").asLong();
+        patchJson(admin, "/api/bultos/" + bultoId + "/asignar-palet", "{\"paletId\":" + palet + "}").andExpect(status().isOk());
+
+        // El detalle del palet dice en qué estado está cada pedido
+        assertEquals("PREPARADO", json(getJson(admin, "/api/palets/" + palet)).get("bultos").get(0).get("estadoPedido").asText());
+        // Con el pedido aún sin expedir, el palet no se cierra (no mueve stock por su cuenta)
+        String mensaje = json(patchJson(admin, "/api/palets/" + palet + "/expedir", null)
+                .andExpect(status().isBadRequest())).get("mensaje").asText();
+        assertTrue(mensaje.contains("#" + id), mensaje);
+        patchJson(auxSanRoque(), "/api/palets/" + palet + "/expedir", null).andExpect(status().isForbidden());
+
+        patchJson(admin, "/api/pedidos/" + id + "/expedir", null).andExpect(status().isOk());
+        patchJson(admin, "/api/palets/" + palet + "/expedir", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.fechaExpedicion").isNotEmpty());
+        patchJson(admin, "/api/palets/" + palet + "/expedir", null).andExpect(status().isBadRequest()); // ya expedido
+    }
+
     /** Cambia el peso por unidad de un producto conservando el resto (como el formulario: sin stockInicial). */
     private void pesoProducto(long productoId, String pesoKg) throws Exception {
         JsonNode p = producto(productoId);

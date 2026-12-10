@@ -240,13 +240,29 @@ public class LogisticaService {
         return PaletResponse.desde(paletRepository.save(new Palet(datos.identificador(), destino)));
     }
 
-    /** Marca un palet como expedido (sus bultos ya están en ruta). */
+    /**
+     * Cierra el palet cuando sale el camión. No mueve stock: el stock se descuenta al expedir
+     * cada pedido, con sus comprobaciones de firma, pago y bultos. Por eso solo se cierra un
+     * palet con bultos y cuyos pedidos están ya todos EXPEDIDOS.
+     */
     @Transactional
     public PaletResponse expedirPalet(Long id) {
         Palet palet = paletRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("El palet no existe"));
         if (palet.getFechaExpedicion() != null) {
             throw new ReglaNegocioException("El palet ya está expedido");
+        }
+        if (palet.getBultos().isEmpty()) {
+            throw new ReglaNegocioException("El palet no tiene bultos: no hay nada que expedir");
+        }
+        List<String> sinExpedir = palet.getBultos().stream()
+                .map(es.florida.vet.entity.Bulto::getPedido)
+                .filter(p -> p != null && p.getEstado() != es.florida.vet.enums.EstadoPedido.EXPEDIDO)
+                .map(p -> "#" + p.getId())
+                .distinct().sorted().toList();
+        if (!sinExpedir.isEmpty()) {
+            throw new ReglaNegocioException("Antes de cerrar el palet expide sus pedidos: "
+                    + String.join(", ", sinExpedir));
         }
         palet.marcarExpedido();
         return PaletResponse.desde(paletRepository.save(palet));

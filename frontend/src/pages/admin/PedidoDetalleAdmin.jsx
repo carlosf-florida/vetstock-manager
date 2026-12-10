@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { api } from '../../api.js'
 import { fecha } from '../../format.js'
 import { Spinner, ErrorBox } from '../../components/Spinner.jsx'
@@ -10,6 +11,7 @@ import ImportesPedido from '../../components/pedido/ImportesPedido.jsx'
 import CronologiaFechas from '../../components/pedido/CronologiaFechas.jsx'
 import DocumentosSeccion from '../../components/pedido/DocumentosSeccion.jsx'
 import PagoSeccion from '../../components/pedido/PagoSeccion.jsx'
+import { useConfirmacion } from '../../components/ui/useConfirmacion.jsx'
 import {
   estadoFirmaPedido,
   estadoPagoPedido,
@@ -27,6 +29,7 @@ export default function AdminPedidoDetalle() {
   const [accionError, setAccionError] = useState(null)
   const [accionOk, setAccionOk] = useState(null)
   const [procesando, setProcesando] = useState(false)
+  const [confirmar, dialogo] = useConfirmacion()
   const [imagenFirma, setImagenFirma] = useState(null)
   const [errorFirma, setErrorFirma] = useState(null)
 
@@ -83,14 +86,14 @@ export default function AdminPedidoDetalle() {
   }
 
   const enviarFirma = () => accion(() => api.patch(`/api/pedidos/${id}/enviar-firma`), 'Pedido enviado a firma: stock reservado.')
-  const cancelar = () => {
-    if (!window.confirm('¿Seguro que quieres cancelar este pedido? Se liberará el stock reservado.')) return
+  const cancelar = async () => {
+    if (!(await confirmar({ titulo: `Cancelar el pedido #${id}`, texto: 'El pedido deja de tramitarse y el stock reservado vuelve al catálogo. No se puede deshacer.', accion: 'Cancelar pedido', peligro: true }))) return
     accion(() => api.patch(`/api/pedidos/${id}/cancelar`), 'Pedido cancelado.')
   }
   const iniciarPreparacion = () => accion(() => api.patch(`/api/pedidos/${id}/iniciar-preparacion`), 'Preparación iniciada.')
   const preparar = () => accion(() => api.patch(`/api/pedidos/${id}/preparar`), 'Pedido marcado como PREPARADO.')
-  const expedir = () => {
-    if (!window.confirm('Al expedir se descontará el stock físico de forma definitiva. ¿Continuar?')) return
+  const expedir = async () => {
+    if (!(await confirmar({ titulo: `Expedir el pedido #${id}`, texto: 'Se descuenta el stock físico de forma definitiva y la clínica verá el pedido como enviado. No se puede deshacer.', accion: 'Expedir pedido' }))) return
     accion(() => api.patch(`/api/pedidos/${id}/expedir`), 'Pedido expedido: stock físico descontado.')
   }
 
@@ -118,7 +121,7 @@ export default function AdminPedidoDetalle() {
   if (error) return (
     <section>
       <ErrorBox mensaje={error} onReintentar={cargar} />
-      <p><Link className="btn btn-secundario" to={volverA}>← Volver a pedidos</Link></p>
+      <p><Link className="btn btn-secundario" to={volverA}><ArrowLeft size={16} aria-hidden="true" /> Volver a pedidos</Link></p>
     </section>
   )
   if (!pedido) return null
@@ -130,7 +133,7 @@ export default function AdminPedidoDetalle() {
 
   return (
     <section>
-      <p><Link to={volverA} className="enlace-volver">← Volver a pedidos</Link></p>
+      <p><Link to={volverA} className="enlace-volver"><ArrowLeft size={16} aria-hidden="true" /> Volver a pedidos</Link></p>
       <div className="cabecera-pedido">
         <h1>Pedido #{pedido.id}</h1>
         <BadgeEstadoPedido estado={estado} />
@@ -232,6 +235,7 @@ export default function AdminPedidoDetalle() {
         <CronologiaFechas pedido={pedido} />
         {pedido.pago && <p><BadgeEstadoPago estado={pedido.pago.estado} /></p>}
       </div>
+      {dialogo}
     </section>
   )
 }

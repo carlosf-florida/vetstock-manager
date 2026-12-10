@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { api } from '../../api.js'
 import { useNotificaciones } from '../../components/Notificaciones.jsx'
 import { NOMBRE_ESTADO_PEDIDO } from '../../format.js'
 import Tabla from '../../components/Tabla.jsx'
 import { ErrorBox, Spinner } from '../../components/Spinner.jsx'
+import { useConfirmacion } from '../../components/ui/useConfirmacion.jsx'
 
 export default function AdminBultos() {
   const [bultos, setBultos] = useState(null)
@@ -21,6 +23,7 @@ export default function AdminBultos() {
   const [errores, setErrores] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [asignando, setAsignando] = useState(null) // id del bulto en curso
+  const [confirmar, dialogo] = useConfirmacion()
 
   async function cargar() {
     setCargando(true)
@@ -80,7 +83,7 @@ export default function AdminBultos() {
 
   // Sacar del palet (no se permite si el palet o el pedido están expedidos; lo decide el servidor)
   async function sacarDePalet(bulto) {
-    if (!window.confirm(`¿Sacar el bulto ${bulto.identificador} del palet ${bulto.paletIdentificador}?`)) return
+    if (!(await confirmar({ titulo: `Sacar el bulto ${bulto.identificador} del palet`, texto: `Deja de estar en el palet ${bulto.paletIdentificador}. Podrás asignarlo a otro palet de su misma salida.`, accion: 'Sacar del palet' }))) return
     setAsignando(bulto.id)
     setError(null)
     try {
@@ -145,7 +148,7 @@ export default function AdminBultos() {
       </div>
 
       {pedidoDesdeUrl && (
-        <p><Link to={`/admin/pedidos/${pedidoDesdeUrl}`}>← Volver al pedido #{pedidoDesdeUrl}</Link></p>
+        <p><Link to={`/admin/pedidos/${pedidoDesdeUrl}`} className="enlace-volver"><ArrowLeft size={16} aria-hidden="true" /> Volver al pedido #{pedidoDesdeUrl}</Link></p>
       )}
       <p className="texto-suave">Un bulto solo puede ir en un palet de la misma salida que su pedido.</p>
 
@@ -188,6 +191,7 @@ export default function AdminBultos() {
           textoVacio="Todavía no hay bultos registrados."
         />
       )}
+      {dialogo}
     </section>
   )
 }

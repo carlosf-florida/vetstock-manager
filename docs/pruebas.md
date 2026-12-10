@@ -362,6 +362,22 @@ Con Windows PowerShell 5.1: `copia-seguridad.ps1` generó 18,2 MB (8 tablas con 
 
 **No probado:** la restauración real (sustituiría los datos de este equipo) ni la copia en otro ordenador.
 
+## 2l. Clínicas, ficha e imágenes de productos (10 de diciembre de 2026)
+
+Automatizadas: `ClinicasIntegracionTest` (3) cubre editar, desactivar y reactivar una clínica, `clinicaActiva` en `/api/auth/me` y la respuesta del Asistente «¿Puede mi clínica hacer pedidos?». `AsistenteIntegracionTest` comprueba que esa pregunta solo la ven las clínicas.
+
+| Comprobación (navegador, `aux.sanroque` y `admin`) | Resultado |
+|---|---|
+| Catálogo | Las 12 imágenes cargan, ninguna rota; el nombre y la imagen abren la ficha |
+| Ficha de producto | IVA estimado según la cantidad (3 × 14,50 € → 45,24 €); «Ya tienes N unidades en el carrito»; productos de la misma categoría |
+| Producto inexistente (`/catalogo/99999`) | «El producto no existe», sin botón «Reintentar» |
+| Carrito y pedido #30 | Miniaturas en el cajón, en la página del carrito y en las líneas del pedido |
+| Administración, Productos | Miniatura junto al nombre, sin desbordar la página |
+| Asistente | «¿Puede mi clínica hacer pedidos?» → «Sí… está activa» |
+| Móvil 375 px | Catálogo y ficha sin desplazamiento horizontal |
+
+Los productos añadidos al carrito para probar se quitaron después. **No probado en pantalla:** el aviso de clínica desactivada (no se desactivó ninguna clínica de la demo; lo cubre la prueba automática).
+
 ## 3. Guía de comprobación manual (para repetirla)
 
 Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), apartado 4) y sigue el

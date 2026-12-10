@@ -88,6 +88,11 @@ class ClinicasIntegracionTest extends IntegracionBase {
         // Su perfil lo indica, para que la web avise antes de intentar enviar nada
         getJson(auxDeNuevo, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").value(false));
         getJson(admin, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").doesNotExist());
+        // Y el Asistente se lo explica
+        getJson(auxDeNuevo, "/api/asistente/respuestas/ESTADO_CLINICA")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resumen", containsString("ha desactivado")))
+                .andExpect(jsonPath("$.elementos.length()").value(3));
 
         int reservadoAntes = producto(1L).get("stockReservado").asInt();
 
@@ -105,6 +110,8 @@ class ClinicasIntegracionTest extends IntegracionBase {
         // Reactivada, el mismo borrador ya se puede enviar
         patchJson(admin, "/api/clinicas/" + sanRoque + "/activa", Map.of("activa", true)).andExpect(status().isOk());
         getJson(auxDeNuevo, "/api/auth/me").andExpect(jsonPath("$.clinicaActiva").value(true));
+        getJson(auxDeNuevo, "/api/asistente/respuestas/ESTADO_CLINICA")
+                .andExpect(jsonPath("$.resumen", containsString("está activa")));
         patchJson(auxDeNuevo, "/api/pedidos/" + borrador + "/enviar-firma", null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("PENDIENTE_FIRMA"));

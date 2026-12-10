@@ -31,7 +31,8 @@ export default function ProductoDetalle() {
       setCatalogo(Array.isArray(todos) ? todos : [])
       setCantidad(1)
     } catch (err) {
-      setError(err.message)
+      // Un producto que no existe no se arregla reintentando: solo se ofrece volver al catálogo
+      setError({ mensaje: err.message, reintentable: err.status !== 404 })
     }
   }
 
@@ -57,7 +58,7 @@ export default function ProductoDetalle() {
     return (
       <section>
         <Link to="/catalogo" className="enlace-volver"><ArrowLeft size={15} aria-hidden="true" /> Volver al catálogo</Link>
-        <ErrorBox mensaje={error} onReintentar={cargar} />
+        <ErrorBox mensaje={error.mensaje} onReintentar={error.reintentable ? cargar : undefined} />
       </section>
     )
   }

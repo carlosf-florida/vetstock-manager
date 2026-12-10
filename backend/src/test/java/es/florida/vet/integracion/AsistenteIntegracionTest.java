@@ -46,7 +46,8 @@ class AsistenteIntegracionTest extends IntegracionBase {
     @DisplayName("cada rol ve solo sus preguntas; las de otro rol responden 404 y sin sesión 401")
     void preguntasPorRol() throws Exception {
         List<String> aux = preguntas(auxSanRoque());
-        assertTrue(aux.contains("FIRMA_CLINICA") && aux.contains("POR_QUE_NO_AVANZA") && aux.contains("GUIA_CICLO"), aux.toString());
+        assertTrue(aux.contains("FIRMA_CLINICA") && aux.contains("POR_QUE_NO_AVANZA") && aux.contains("GUIA_CICLO")
+                && aux.contains("ESTADO_CLINICA"), aux.toString());
         assertFalse(aux.contains("MI_FIRMA") || aux.contains("LISTOS_PREPARAR") || aux.contains("PALETS_LISTOS"), aux.toString());
 
         List<String> vet = preguntas(drGarcia());
@@ -55,7 +56,7 @@ class AsistenteIntegracionTest extends IntegracionBase {
 
         List<String> admin = preguntas(admin());
         assertTrue(admin.contains("LISTOS_PREPARAR") && admin.contains("ODOO_PENDIENTES") && admin.contains("RESERVAS"), admin.toString());
-        assertFalse(admin.contains("PAGO_CLINICA") || admin.contains("MI_FIRMA"), admin.toString());
+        assertFalse(admin.contains("PAGO_CLINICA") || admin.contains("MI_FIRMA") || admin.contains("ESTADO_CLINICA"), admin.toString());
 
         getJson(auxSanRoque(), "/api/asistente/respuestas/LISTOS_PREPARAR").andExpect(status().isNotFound());
         getJson(auxSanRoque(), "/api/asistente/respuestas/PALETS_LISTOS").andExpect(status().isNotFound());

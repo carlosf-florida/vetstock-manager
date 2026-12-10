@@ -5,6 +5,7 @@ import es.florida.vet.dto.RespuestaAsistente.Elemento;
 import es.florida.vet.dto.RespuestaAsistente.Enlace;
 import es.florida.vet.dto.RespuestaAsistente.Pregunta;
 import es.florida.vet.entity.Bulto;
+import es.florida.vet.entity.Clinica;
 import es.florida.vet.entity.Palet;
 import es.florida.vet.entity.Pedido;
 import es.florida.vet.entity.Usuario;
@@ -12,6 +13,7 @@ import es.florida.vet.enums.EstadoPago;
 import es.florida.vet.enums.EstadoPedido;
 import es.florida.vet.enums.Rol;
 import es.florida.vet.exception.RecursoNoEncontradoException;
+import es.florida.vet.repository.ClinicaRepository;
 import es.florida.vet.repository.PagoRepository;
 import es.florida.vet.repository.PaletRepository;
 import es.florida.vet.repository.PedidoRepository;
@@ -58,6 +60,7 @@ public class AsistenteService {
         POR_QUE_NO_AVANZA("¿Por qué no avanza mi pedido?", "DATOS", CLINICA),
         EN_CAMINO("¿Qué pedidos están en preparación o enviados?", "DATOS", CLINICA),
         BORRADORES("¿Tengo borradores sin enviar?", "DATOS", CLINICA),
+        ESTADO_CLINICA("¿Puede mi clínica hacer pedidos?", "DATOS", CLINICA),
         LISTOS_PREPARAR("¿Qué pedidos puedo preparar ya?", "DATOS", EnumSet.of(Rol.ADMIN)),
         PAGADOS_SIN_FIRMA("¿Qué pedidos están pagados pero sin firma válida?", "DATOS", EnumSet.of(Rol.ADMIN)),
         RESERVAS("¿Alguna reserva de stock caduca pronto?", "DATOS", TODOS),
@@ -83,18 +86,20 @@ public class AsistenteService {
     private final ProductoRepository productoRepository;
     private final PaletRepository paletRepository;
     private final SesionService sesionService;
+    private final ClinicaRepository clinicaRepository;
 
     @Value("${vetstock.reservas.horas-caducidad:72}")
     private long horasCaducidad;
 
     public AsistenteService(PedidoRepository pedidoRepository, PagoRepository pagoRepository,
                             ProductoRepository productoRepository, PaletRepository paletRepository,
-                            SesionService sesionService) {
+                            SesionService sesionService, ClinicaRepository clinicaRepository) {
         this.pedidoRepository = pedidoRepository;
         this.pagoRepository = pagoRepository;
         this.productoRepository = productoRepository;
         this.paletRepository = paletRepository;
         this.sesionService = sesionService;
+        this.clinicaRepository = clinicaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -190,6 +195,7 @@ public class AsistenteService {
                     "Todos los pedidos pagados están enviados a Odoo.",
                     n -> n + (n == 1 ? " pedido pagado" : " pedidos pagados") + " aún no " + (n == 1 ? "está" : "están") + " en Odoo. Se reintentan solos cada pocos minutos.",
                     new Enlace("Ir a Odoo", "/admin/odoo"));
+            case ESTADO_CLINICA -> estadoClinica(tema, usuario);
             case GUIA_CICLO -> guia(tema, admin
                     ? "Un pedido solo se prepara con la firma válida del veterinario asignado y el pago completo. Después se prepara, se agrupa en bultos y palets por salida, y se expide."
                     : "Un pedido solo se prepara con la firma válida del veterinario asignado y el pago completo. Firma y pago pueden hacerse en cualquier orden.",
@@ -274,6 +280,21 @@ public class AsistenteService {
         List<Elemento> elementos = casos.stream().limit(MAX_ELEMENTOS).map(aElemento).toList();
         return new RespuestaAsistente(tema.texto, total == 0 ? siVacio : resumen.apply(total), elementos, total,
                 total == 0 ? null : verTodo);
+    }
+
+    /** Si la clínica está desactivada, explica qué puede y qué no puede hacer (regla de PedidoService). */
+    private RespuestaAsistente estadoClinica(Tema tema, Usuario usuario) {
+        Clinica clinica = sesionService.clinicaDelUsuario(usuario).flatMap(clinicaRepository::findById)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Tu cuenta no está asociada a ninguna clínica"));
+        if (clinica.isActiva()) {
+            return new RespuestaAsistente(tema.texto, "Sí. " + clinica.getNombre()
+                    + " está activa: puedes crear pedidos y enviarlos a firma.", List.of(), 0, null);
+        }
+        return guia(tema, "No. La distribuidora ha desactivado " + clinica.getNombre()
+                        + ". Si crees que es un error, contacta con ella.",
+                List.of(new Elemento("Puedes", "Entrar y consultar tus pedidos y sus documentos.", null),
+                        new Elemento("No puedes", "Crear pedidos nuevos ni enviar borradores a firma.", null),
+                        new Elemento("Lo que ya estaba en marcha", "Los pedidos firmados o pagados siguen su curso.", null)));
     }
 
     private static RespuestaAsistente guia(Tema tema, String texto, List<Elemento> pasos) {

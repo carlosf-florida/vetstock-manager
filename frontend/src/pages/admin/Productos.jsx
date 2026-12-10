@@ -6,6 +6,7 @@ import { dinero, kg } from '../../format.js'
 import Tabla from '../../components/Tabla.jsx'
 import { ErrorBox, Spinner } from '../../components/Spinner.jsx'
 import { BadgeActivo, BadgeStockBajo } from '../../components/Badges.jsx'
+import FotoProducto from '../../components/catalogo/FotoProducto.jsx'
 
 const FORMULARIO_VACIO = {
   codigo: '', nombre: '', descripcion: '', categoria: '', precio: '', pesoUnitarioKg: '', stockInicial: '0', stockMinimo: '0',
@@ -211,7 +212,7 @@ export default function AdminProductos() {
       <Tabla
         columns={[
           { key: 'codigo', label: 'Código' },
-          { key: 'nombre', label: 'Nombre' },
+          { key: 'nombre', label: 'Nombre', render: (p) => <div className="carrito-producto"><FotoProducto codigo={p.codigo} className="foto-producto-mini" /><span>{p.nombre}</span></div> },
           { key: 'categoria', label: 'Categoría', soloEscritorio: true },
           { key: 'precio', label: 'Precio', render: (p) => dinero(p.precio) },
           { key: 'pesoUnitarioKg', label: 'Peso/ud.', render: (p) => (p.pesoUnitarioKg != null ? `${kg(p.pesoUnitarioKg)} kg` : <span className="etiqueta est-pago-pendiente">Sin peso</span>) },

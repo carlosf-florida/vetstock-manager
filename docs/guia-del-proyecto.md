@@ -61,6 +61,9 @@ frontend/src
 | Inicio del cliente | `frontend/src/pages/Inicio.jsx` |
 | Portada (pantalla de acceso) | `frontend/src/pages/Login.jsx` |
 | Catálogo y botón «Añadir al carrito» | `frontend/src/pages/Catalogo.jsx` |
+| Ficha de un producto (`/catalogo/:id`) | `frontend/src/pages/ProductoDetalle.jsx` |
+| Imágenes de los productos | `frontend/public/images/productos/<código>.svg` (ilustraciones propias) y `frontend/src/components/catalogo/FotoProducto.jsx`, que lista los códigos con imagen |
+| Aviso de clínica desactivada | `frontend/src/components/Layout.jsx` (lee `clinicaActiva` de `/api/auth/me`); la regla está en `PedidoService` |
 | Reglas del carrito (stock, cantidades, por usuario) | `frontend/src/carrito.js` |
 | Pantalla del carrito y creación del pedido | `frontend/src/pages/Carrito.jsx` |
 | Avisos breves («se ha añadido…») | `frontend/src/components/Notificaciones.jsx` |

@@ -3,6 +3,7 @@ import { api } from '../../api.js'
 import { dinero } from '../../format.js'
 import { ErrorBox, SinDatos } from '../Spinner.jsx'
 import { CircleCheck } from 'lucide-react'
+import FotoProducto from '../catalogo/FotoProducto.jsx'
 
 /**
  * Líneas del pedido. Si `editable` (pedido en BORRADOR y usuario con permiso),
@@ -72,7 +73,12 @@ export default function LineasPedido({ pedido, editable, onGuardado }) {
               const cantidad = Number(l.cantidad ?? 0)
               return (
                 <tr key={l.id ?? l.productoId}>
-                  <td>{l.nombreProducto || l.nombre || `Producto #${l.productoId}`}</td>
+                  <td>
+                    <div className="carrito-producto">
+                      <FotoProducto codigo={l.codigoProducto || l.codigo} className="foto-producto-mini" />
+                      <span>{l.nombreProducto || l.nombre || `Producto #${l.productoId}`}</span>
+                    </div>
+                  </td>
                   <td>{l.codigoProducto || l.codigo || '—'}</td>
                   <td>
                     {editable ? (

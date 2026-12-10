@@ -44,6 +44,7 @@ frontend/src
 ├── carrito.js          Carrito por usuario en localStorage (añadir, cantidades, stock)
 ├── format.js           Formato de moneda y fechas, nombres de estados, estimación de IVA
 ├── pedidoEstado.js     Quién puede firmar o pagar (solo para mostrar botones)
+├── zonasDesplazables.js Accesibilidad: las tablas anchas se pueden desplazar con el teclado
 ├── styles.css          Estilos de toda la aplicación (tokens de color, radios y fuente en :root)
 ├── components/         Piezas reutilizables: Layout (cabecera), Asistente, Notificaciones, Tabla, Badges…
 │   ├── ui/             Modal, Cajon (panel lateral), Confirmacion, useConfirmacion, esqueletos de carga

@@ -172,7 +172,7 @@ export default function LogisticaPedido({ pedido, onCambio }) {
           {registrados > 0 && (
             <div className="tabla-scroll">
               <table className="tabla">
-                <thead><tr><th>Bulto</th><th>Palet</th><th>Salida del palet</th><th>Alta</th><th></th></tr></thead>
+                <thead><tr><th>Bulto</th><th>Palet</th><th>Salida del palet</th><th>Alta</th><th><span className="solo-lector">Acciones</span></th></tr></thead>
                 <tbody>
                   {bultos.map((b) => (
                     <tr key={b.id}>

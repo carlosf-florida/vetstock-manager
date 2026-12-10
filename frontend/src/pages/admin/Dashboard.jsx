@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         <div className="tabla-scroll">
           <table className="tabla">
             <thead>
-              <tr><th>Nº</th><th>Clínica</th><th>Fecha</th><th>Estado</th><th className="num">Total</th><th></th></tr>
+              <tr><th>Nº</th><th>Clínica</th><th>Fecha</th><th>Estado</th><th className="num">Total</th><th><span className="solo-lector">Acciones</span></th></tr>
             </thead>
             <tbody>
               {ultimos.map((p) => (
@@ -167,7 +167,7 @@ function GraficoImporte({ titulo, columna, datos }) {
         <>
           <div style={{ width: '100%', height: alto }} aria-hidden="true">
             <ResponsiveContainer>
-              <BarChart data={filas} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 4 }} barCategoryGap={8}>
+              <BarChart accessibilityLayer={false} data={filas} layout="vertical" margin={{ top: 4, right: 16, bottom: 4, left: 4 }} barCategoryGap={8}>
                 <CartesianGrid horizontal={false} stroke="var(--linea-suave)" />
                 <XAxis type="number" tickFormatter={(v) => `${Math.round(v)} €`} tick={{ fill: 'var(--texto-suave)', fontSize: 12 }}
                   axisLine={false} tickLine={false} />

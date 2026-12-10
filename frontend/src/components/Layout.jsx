@@ -124,6 +124,8 @@ export default function Layout() {
 
   return (
     <div className="layout">
+      {/* WCAG 2.4.1: con el teclado, saltar la cabecera y el menú lateral */}
+      <a className="saltar-contenido" href="#contenido">Saltar al contenido</a>
       <header className="cabecera">
         <div className="cabecera-interior">
           {usuario && (
@@ -147,7 +149,7 @@ export default function Layout() {
                 </span>
                 <Asistente />
                 <AccesoCarrito />
-                <button type="button" className="btn btn-fantasma" onClick={salir}><LogOut size={17} aria-hidden="true" /> <span className="boton-salir-texto">Salir</span></button>
+                <button type="button" className="btn btn-fantasma" onClick={salir} aria-label="Salir"><LogOut size={17} aria-hidden="true" /> <span className="boton-salir-texto">Salir</span></button>
               </>
             )}
           </div>
@@ -178,7 +180,7 @@ export default function Layout() {
 
         {/* Con el panel superpuesto abierto, lo de detrás no recibe foco ni clics */}
         <div className="marco-contenido" inert={abierto && superpuesto ? '' : undefined}>
-          <main className="contenido">
+          <main className="contenido" id="contenido" tabIndex={-1}>
             {usuario?.clinicaActiva === false && (
               <p className="caja-aviso aviso-clinica" role="status">
                 <strong>{usuario.clinicaNombre} está desactivada.</strong> Puedes consultar tus pedidos, pero no crear

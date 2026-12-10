@@ -670,13 +670,17 @@ h1 > svg { vertical-align: -3px; }
 }
 
 /* ============ Foco visible (navegación con teclado) ============ */
+.saltar-contenido { position: absolute; left: -999px; top: 0.5rem; z-index: 100; background: var(--superficie); color: var(--tinta); padding: 0.55rem 1rem; border-radius: var(--radio-control); font-weight: 700; box-shadow: var(--sombra-flotante); }
+.saltar-contenido:focus { left: 0.5rem; }
+.contenido:focus { outline: none; }
 a:focus-visible,
 button:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible,
-[role="tab"]:focus-visible {
+[role="tab"]:focus-visible,
+.tabla-scroll:focus-visible {
   outline: 2.5px solid var(--verde);
   outline-offset: 2px;
 }
@@ -1068,11 +1072,12 @@ input[type="radio"]:focus-visible,
   background: var(--superficie); color: var(--texto); text-align: left; font: inherit; text-decoration: none;
 }
 button.asistente-elemento { cursor: pointer; }
-button.asistente-elemento:hover:not(:disabled), a.asistente-elemento:hover { border-color: var(--tinta); background: var(--tinta-100); }
+button.asistente-elemento:hover:not([aria-disabled="true"]), a.asistente-elemento:hover { border-color: var(--tinta); background: var(--tinta-100); }
 .asistente-elemento > span { display: grid; gap: 0.1rem; min-width: 0; }
 .asistente-elemento small { color: var(--texto-suave); font-size: 0.84rem; }
 .asistente-elemento svg { flex: none; color: var(--texto-suave); }
 .asistente-volver { background: none; border: 0; padding: 0; cursor: pointer; justify-self: start; }
+.asistente-pregunta:focus { outline: none; }
 .asistente-pregunta { margin: 0.2rem 0 0; font-weight: 700; color: var(--tinta-900); }
 .asistente-resumen { margin: 0; padding: 0.7rem 0.85rem; background: var(--lienzo); border-radius: var(--radio-control); }
 

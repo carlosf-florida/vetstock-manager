@@ -378,6 +378,33 @@ Automatizadas: `ClinicasIntegracionTest` (3) cubre editar, desactivar y reactiva
 
 Los productos añadidos al carrito para probar se quitaron después. **No probado en pantalla:** el aviso de clínica desactivada (no se desactivó ninguna clínica de la demo; lo cubre la prueba automática).
 
+## 2m. Accesibilidad (10 de diciembre de 2026)
+
+**Herramienta:** axe-core 4.12 (la misma biblioteca que usa Lighthouse), con las reglas WCAG 2.0, 2.1 y 2.2 de nivel A y AA más las «buenas prácticas». Se ejecutó dentro de una ventana de Electron sobre 22 páginas: la web pública, el login, las 6 páginas de la clínica (`aux.sanroque`) y las 13 de administración (`admin`), a 1280 px y a 375 px. Solo abre páginas; no pulsa botones de acción ni cambia datos.
+
+| Problema encontrado | Dónde | Arreglo |
+|---|---|---|
+| Desplegable sin nombre (crítico) | Clínicas: «Veterinario responsable» en cada fila | `aria-label` «Veterinario responsable de <clínica>» |
+| Botón sin nombre (crítico, solo móvil) | Cabecera: «Salir» (en móvil solo se ve el icono) | `aria-label="Salir"` |
+| Contenido enfocable dentro de `aria-hidden` (grave) | Panel de administración: gráficos de barras | Recharts 3 hace el gráfico enfocable; se desactiva (`accessibilityLayer={false}`) porque los datos ya están en «Ver como tabla» |
+| Zona desplazable no alcanzable con teclado (grave, solo móvil) | Tablas anchas: pedido, informes, clínicas | `zonasDesplazables.js`: las `.tabla-scroll` que se desbordan reciben `tabindex="0"`, `role="region"` y un nombre sacado del encabezado; se desplazan con las flechas y muestran el foco |
+| Login sin `<main>` (moderado) | `/login` | El contenedor pasa a ser `<main>` |
+| Encabezado de columna vacío (menor) | Columnas de botones en 8 tablas | Texto oculto «Acciones» (`solo-lector`) |
+
+**Resultado tras los arreglos: 0 problemas en las 22 páginas, a 1280 px y a 375 px.**
+
+**Prueba solo con teclado (navegador, teclas reales):**
+
+| Comprobación | Resultado |
+|---|---|
+| Primer Tab en cualquier página con sesión | Aparece «Saltar al contenido» (nuevo); con Intro el foco va al contenido principal y el siguiente Tab, al buscador del catálogo |
+| Cajón del carrito | Al abrir, foco en «Cerrar»; 8 Tab seguidos no salen del cajón; Escape lo cierra y el foco vuelve al botón del carrito |
+| Asistente | **Fallaba:** al elegir una pregunta el foco caía fuera del panel. Arreglado: el foco pasa a la respuesta, «Otras preguntas» lo devuelve a la pregunta elegida y Escape al botón del Asistente |
+| Menú lateral (375 px) | Al abrir, foco en «Cerrar menú»; Escape lo cierra y el foco vuelve a «Menú» |
+| Tabla ancha del pedido #30 (375 px) | Se enfoca con Tab, se desplaza con las flechas y muestra el contorno verde |
+
+**No comprobado:** un lector de pantalla real (NVDA, TalkBack) ni el contraste de los estados `:hover` (axe-core solo revisa el estado de reposo).
+
 ## 3. Guía de comprobación manual (para repetirla)
 
 Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), apartado 4) y sigue el
@@ -393,5 +420,5 @@ Reinicia los datos (ver [instalacion-windows.md](instalacion-windows.md), aparta
 - Firma con el dedo en un **móvil o tableta real** (solo con ratón y modo responsive).
 - Importación del proyecto en **IntelliJ** (no se puede comprobar desde aquí).
 - Arranque completo con `docker compose up` usando la nueva versión **sobre el volumen de datos antiguo** (requiere aplicar antes las migraciones 006–008; ver la guía).
-- Lectores de pantalla y accesibilidad más allá de etiquetas y estados en texto.
+- Accesibilidad con un **lector de pantalla real** (NVDA o TalkBack). Sí está hecha la auditoría automática y la prueba solo con teclado (apartado 2m).
 - Pruebas de carga.

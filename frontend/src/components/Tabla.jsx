@@ -107,7 +107,7 @@ export default function Tabla({
             <thead>
               <tr>
                 {columns.map((c) => (
-                  <th key={c.key} className={c.soloEscritorio ? 'solo-escritorio' : ''}>{c.label}</th>
+                  <th key={c.key} className={c.soloEscritorio ? 'solo-escritorio' : ''}>{c.label || <span className="solo-lector">Acciones</span>}</th>
                 ))}
               </tr>
             </thead>

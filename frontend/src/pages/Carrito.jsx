@@ -219,7 +219,7 @@ export default function Carrito() {
               <th>Precio sin IVA</th>
               <th>Cantidad</th>
               <th>Subtotal sin IVA</th>
-              <th></th>
+              <th><span className="solo-lector">Acciones</span></th>
             </tr>
           </thead>
           <tbody>

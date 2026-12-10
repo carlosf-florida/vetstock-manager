@@ -134,7 +134,7 @@ export default function AdminPalets() {
         <div className="tabla-scroll">
           <table className="tabla">
             <thead>
-              <tr><th>Identificador</th><th>Salida</th><th className="num">Bultos</th><th>Expedición</th><th></th></tr>
+              <tr><th>Identificador</th><th>Salida</th><th className="num">Bultos</th><th>Expedición</th><th><span className="solo-lector">Acciones</span></th></tr>
             </thead>
             <tbody>
               {palets.map((p) => {

@@ -336,6 +336,7 @@ export default function AdminClinicas() {
                       className="input"
                       value={c.veterinarioResponsableId || ''}
                       onChange={(e) => cambiarResponsable(c.id, e)}
+                      aria-label={`Veterinario responsable de ${c.nombre}`}
                     >
                       <option value="">— Sin asignar —</option>
                       {(veterinarios || []).filter((v) => v.clinicaId === c.id).map((v) => (

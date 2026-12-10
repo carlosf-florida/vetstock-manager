@@ -70,6 +70,7 @@ demostración con confirmación automática, preparación, bultos, palets (con c
 expedir), expedición, hoja de carga por salida, documentos PDF, caducidad de reservas,
 informes, resumen de administración con gráficos, edición y desactivación de usuarios
 y de clínicas (sin borrado; la clínica desactivada ve un aviso), envío a Odoo en segundo plano con reintento y el Asistente VetStock.
+La web pasa la auditoría automática de accesibilidad (axe-core, WCAG 2.2 AA) sin problemas en 22 páginas y se puede usar solo con teclado.
 
 **Pendiente o limitado** (detalle en [docs/pendientes.md](docs/pendientes.md)):
 la pasarela es simulada (sin Redsys/Bizum reales), la firma no tiene validez legal,

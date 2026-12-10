@@ -96,7 +96,7 @@ export default function DocumentosSeccion({ pedidoId, puedeSubir = false, contra
         <div className="tabla-scroll">
           <table className="tabla">
             <thead>
-              <tr><th>Tipo</th><th>Archivo</th><th>Fecha</th><th></th></tr>
+              <tr><th>Tipo</th><th>Archivo</th><th>Fecha</th><th><span className="solo-lector">Acciones</span></th></tr>
             </thead>
             <tbody>
               {documentos.map((d) => (

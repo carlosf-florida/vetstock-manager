@@ -39,7 +39,7 @@ export default function Login() {
   }
 
   return (
-    <div className="login-fondo">
+    <main className="login-fondo">
       <div className="login-contenedor">
       <section className="login-presentacion" aria-labelledby="titulo-presentacion">
         <p className="login-marca"><span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock Manager</p>
@@ -103,6 +103,6 @@ export default function Login() {
         </p>
       </form>
       </div>
-    </div>
+    </main>
   )
 }

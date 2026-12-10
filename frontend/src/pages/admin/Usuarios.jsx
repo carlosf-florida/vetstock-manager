@@ -102,7 +102,7 @@ export default function AdminUsuarios() {
             <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
-                  <tr><th>Persona</th><th>Rol</th><th>Clínica</th><th>Contacto</th><th>Estado</th><th></th></tr>
+                  <tr><th>Persona</th><th>Rol</th><th>Clínica</th><th>Contacto</th><th>Estado</th><th><span className="solo-lector">Acciones</span></th></tr>
                 </thead>
                 <tbody>
                   {visibles.map((u) => (

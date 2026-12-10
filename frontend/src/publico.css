@@ -232,3 +232,35 @@ button.pasos-boton:hover .pasos-texto { text-decoration: underline; }
   .pub-alta-formulario { padding: 1.8rem 2rem; }
   .pub-desarrollador { grid-template-columns: 140px 1fr; gap: 2rem; }
 }
+
+/* Foto del equipo: clínica y distribuidora */
+.pub-equipo { padding-top: 3rem; }
+.pub-equipo-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem; align-items: center; }
+.pub-equipo-foto { margin: 0; border-radius: var(--radio-panel); overflow: hidden; box-shadow: var(--sombra-flotante);
+  aspect-ratio: 16 / 9; background: var(--tinta-100); }
+.pub-equipo-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 35%; }
+.pub-equipo-texto h2 { margin-top: 0; }
+.pub-equipo-texto p { color: var(--texto-suave); font-size: 1.02rem; max-width: 34em; }
+.pub-equipo-texto ul { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: 0.55rem; }
+.pub-equipo-texto li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.pub-equipo-texto li svg { color: var(--verde); flex: none; margin-top: 0.2rem; }
+@media (min-width: 900px) {
+  .pub-equipo-rejilla { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; }
+}
+
+/* App: Android y aplicación instalable (PWA) */
+.pub-app-opciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.pub-app-tarjeta { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.5rem;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-panel); }
+.pub-app-tarjeta h3 { margin: 0.6rem 0 0.2rem; font-size: 1.15rem; color: var(--tinta-900); }
+.pub-app-tarjeta p { margin: 0 0 0.5rem; color: var(--texto-suave); }
+.pub-app-tarjeta .btn { margin-top: auto; display: inline-flex; align-items: center; gap: 0.45rem; }
+.pub-app-iconos { display: flex; gap: 0.4rem; color: var(--tinta); background: var(--tinta-100);
+  padding: 0.55rem 0.7rem; border-radius: var(--radio); }
+.pub-app-detalle { font-size: 0.86rem; margin-bottom: 1.1rem !important; }
+.pub-app-hecho { margin-top: auto !important; display: flex; align-items: center; gap: 0.4rem; color: var(--verde) !important; font-weight: 600; }
+.pub-app-pasos { padding-left: 1.3rem; margin: 0.4rem 0 1rem; display: grid; gap: 0.35rem; }
+.pub-app-subtitulo { font-size: 0.98rem; margin: 0.9rem 0 0.2rem; }
+@media (min-width: 900px) {
+  .pub-app-opciones { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+}

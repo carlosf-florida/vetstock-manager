@@ -8,6 +8,7 @@ import { useAuth } from '../../auth.jsx'
 import MenuLateral from '../../components/MenuLateral.jsx'
 import { DESARROLLADOR, TECNOLOGIAS, emailValido, urlValida } from './datosDesarrollador.js'
 import FormularioSolicitud from './FormularioSolicitud.jsx'
+import SeccionApp from './SeccionApp.jsx'
 import '../../publico.css'
 
 // Recorrido real de un pedido. Firma y pago pueden llegar en cualquier orden.
@@ -53,6 +54,7 @@ const SECCIONES = [
   ['recorrido', 'Cómo funciona'],
   ['perfiles', 'Para quién'],
   ['garantias', 'Reglas'],
+  ['app', 'App'],
   ['solicitud', 'Solicitar alta'],
   ['desarrollador', 'Proyecto'],
 ]
@@ -182,6 +184,30 @@ export default function Presentacion() {
           </div>
         </section>
 
+        <section className="pub-seccion pub-equipo" aria-labelledby="pub-equipo-titulo">
+          <div className="pub-ancho pub-equipo-rejilla">
+            <figure className="pub-equipo-foto">
+              <img
+                src="/images/hero-vetstock.webp"
+                alt="Una veterinaria con bata y fonendoscopio da la mano a un comercial de VetStock que lleva una tableta, en una clínica con cajas de un pedido sobre el mostrador."
+                width="1672" height="941" loading="lazy" decoding="async"
+              />
+            </figure>
+            <div className="pub-equipo-texto">
+              <h2 id="pub-equipo-titulo">La distribuidora, al lado de la clínica</h2>
+              <p>
+                El equipo de la clínica pide cuando lo necesita y el veterinario responsable autoriza cada pedido.
+                La distribuidora ve el mismo pedido, con su firma y su pago, y lo prepara sin llamadas ni hojas sueltas.
+              </p>
+              <ul>
+                <li><Check size={15} aria-hidden="true" strokeWidth={2.6} /> Un único pedido para la clínica, el veterinario y el almacén</li>
+                <li><Check size={15} aria-hidden="true" strokeWidth={2.6} /> Factura y hoja de pedido en PDF al quedar pagado y firmado</li>
+                <li><Check size={15} aria-hidden="true" strokeWidth={2.6} /> Pedidos y altas sincronizados con Odoo</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
         <section id="recorrido" className="pub-seccion">
           <div className="pub-ancho">
             <h2>Cómo viaja un pedido</h2>
@@ -212,6 +238,8 @@ export default function Presentacion() {
             <p className="pub-nota"><Smartphone size={16} aria-hidden="true" /> Las clínicas y los veterinarios también pueden pedir y firmar desde la app Android.</p>
           </div>
         </section>
+
+        <SeccionApp />
 
         <section id="garantias" className="pub-seccion pub-seccion-oscura">
           <div className="pub-ancho">

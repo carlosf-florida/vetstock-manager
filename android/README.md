@@ -54,6 +54,24 @@ La app no usa `localhost`: dentro de un móvil o un emulador, esa dirección es 
 
 HTTP solo se permite en la variante debug (`app/src/debug/res/xml/network_security_config.xml`). La variante release solo admite HTTPS y, sin URL configurada, avisa al iniciar sesión. Para usar un móvil físico, el cortafuegos de Windows debe permitir el puerto 8080.
 
+### Apuntar la app al servidor de AWS EC2
+
+En la nube el backend está detrás de Caddy con HTTPS, en el dominio `DOMINIO_API` del `.env` del servidor (por ejemplo `3-120-45-67.sslip.io`). La app habla directamente con ese dominio; no pasa por Netlify.
+
+1. Pon la URL en `android/gradle.properties` (o en `~/.gradle/gradle.properties` para no subirla a Git):
+
+   ```properties
+   vetstockApiUrlProduccion=https://3-120-45-67.sslip.io
+   ```
+
+   También vale en la línea de órdenes: `./gradlew assembleRelease -PvetstockApiUrlProduccion=https://3-120-45-67.sslip.io`.
+2. Genera un APK **firmado** en Android Studio: **Build → Generate Signed App Bundle or APK → APK**, variante `release`. Guarda el almacén de claves fuera del repositorio. El APK de `debug` no sirve para repartir: apunta a `10.0.2.2` y admite HTTP.
+3. Para ofrecerlo en la web, copia el APK a `frontend/public/descargas/vetstock-android.apk`. El botón «Descargar para Android» de la portada lo detecta solo; mientras no exista, muestra instrucciones.
+
+### Pedidos desde la app y Odoo
+
+La app usa los mismos endpoints que la web (`/api/pedidos`, `/api/pedidos/{id}/enviar-firma`, `/api/pedidos/{id}/firmar`), con la misma sesión y los mismos permisos. Las reglas de negocio y la sincronización con Odoo están en el backend, que no distingue desde dónde llega la petición. A Odoo solo van los pedidos con el pago confirmado: al confirmarse el pago, al firmar un pedido ya pagado, al rechazarlo o al avanzar su preparación, el backend lanza `PedidoActualizadoEvent` y, después de guardar, lo envía a Odoo. Si un veterinario firma desde la app un pedido ya pagado, se sincroniza igual que si firmara en la web. La app no paga; el pago se hace en el portal web o en la aplicación instalada (PWA).
+
 ## Cómo está hecha
 
 ```

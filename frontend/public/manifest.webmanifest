@@ -1,0 +1,16 @@
+{
+  "name": "VetStock Manager",
+  "short_name": "VetStock",
+  "description": "Pedidos de material veterinario con la firma del veterinario y el pago confirmado.",
+  "lang": "es",
+  "start_url": "/portal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5f7",
+  "theme_color": "#0f3a5f",
+  "icons": [
+    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

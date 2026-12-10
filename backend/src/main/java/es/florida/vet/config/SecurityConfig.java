@@ -5,6 +5,7 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 
 import java.io.IOException;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,8 +29,10 @@ import java.util.List;
  *  - Permisos por rol según la URL; la pertenencia a la clínica se
  *    comprueba además en los servicios (backend), nunca solo en la interfaz.
  *
- * SIMPLIFICACIÓN ACADÉMICA: se desactiva CSRF para simplificar el frontend
- * React (en producción se activaría o se usaría un token).
+ * CSRF está desactivado. Es aceptable solo porque la cookie de sesión no se envía desde otros
+ * sitios (cookie SameSite=Lax en application.properties y frontend en el mismo dominio gracias al proxy de
+ * Vite o de Netlify). Si el frontend llamara al backend desde otro dominio con SameSite=None,
+ * habría que activar CSRF con token antes de hacerlo (ver docs/despliegue-netlify-ec2.md).
  *
  * Ruta pública de pago: /api/pagos/notificacion (webhook del proveedor,
  * autenticado con la firma HMAC del cuerpo
@@ -38,6 +41,15 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /**
+     * Orígenes con permiso CORS (APP_CORS_ORIGINS, separados por comas). Por defecto, el servidor de
+     * desarrollo de Vite. En local y en Netlify el navegador llama a /api en su mismo dominio (proxy de
+     * Vite o de Netlify), así que CORS no interviene; la lista solo hace falta si un frontend llama al
+     * backend desde otro dominio. Nunca se admite "*" porque las peticiones llevan la cookie de sesión.
+     */
+    @Value("${vetstock.cors.origenes:http://localhost:5173,http://127.0.0.1:5173}")
+    private List<String> origenesCors;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -103,15 +115,12 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * CORS para el servidor de desarrollo de Vite (http://localhost:5173).
-     * Con el proxy de Vite no sería necesario, pero lo dejamos configurado
-     * por si el frontend se sirve en otro puerto durante el desarrollo.
-     */
+    /** CORS con los orígenes de APP_CORS_ORIGINS (ver origenesCors). */
     @Bean
     public CorsConfigurationSource configuracionCors() {
         CorsConfiguration configuracion = new CorsConfiguration();
-        configuracion.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
+        configuracion.setAllowedOrigins(origenesCors.stream()
+                .map(String::trim).filter(o -> !o.isEmpty() && !o.equals("*")).toList());
         configuracion.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuracion.setAllowedHeaders(List.of("*"));
         configuracion.setAllowCredentials(true);

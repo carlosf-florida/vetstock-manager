@@ -1,0 +1,7 @@
+# HTTPS para el backend en AWS EC2 (perfil "nube" de docker-compose.yml).
+# Caddy pide y renueva solo el certificado de Let's Encrypt para DOMINIO_API.
+# Netlify (proxy /api) y la app Android se conectan aquí.
+{$DOMINIO_API} {
+	encode gzip
+	reverse_proxy backend:8080
+}

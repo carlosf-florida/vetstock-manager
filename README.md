@@ -95,6 +95,7 @@ cd backend
 | [Modelo de datos y reglas](docs/modelo-y-reglas.md) | Tablas, relación usuario-clínica-veterinario, estados y reglas de negocio |
 | [API REST](backend/API.md) | Endpoints, permisos y ejemplos |
 | [Instalación en Windows](docs/instalacion-windows.md) | JDK, MySQL, variables de entorno, arranque, IntelliJ |
+| [Despliegue en Netlify y AWS EC2](docs/despliegue-netlify-ec2.md) | Web en Netlify con proxy /api, backend, MySQL y Odoo en EC2 con HTTPS (Caddy), app Android |
 | [Firma y pagos](docs/firma-y-pagos.md) | Qué es real, qué es simulado y qué falta para producción |
 | [Salidas y bultos](docs/logistica-salidas-bultos.md) | Salida de expedición por clínica y pedido, bultos por pedido y su paso a Odoo |
 | [Web pública y solicitudes de alta](docs/solicitudes-alta.md) | Formulario, revisión en Odoo, alta, activación y requisitos antes de publicar |

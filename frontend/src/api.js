@@ -1,5 +1,15 @@
 // Cliente HTTP central: todas las peticiones van con credenciales (cookie de sesión)
-// y contra rutas relativas /api (mismo origen gracias al proxy de Vite).
+// y contra rutas relativas /api (mismo origen gracias al proxy de Vite en local y al de Netlify en la nube).
+//
+// VITE_API_URL (opcional) antepone otro servidor a las rutas /api, por ejemplo https://api.midominio.es.
+// Vacía por defecto: ver docs/despliegue-netlify-ec2.md antes de usarla, porque entre dominios distintos
+// la cookie de sesión necesita cambios de seguridad en el backend.
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
+/** Ruta completa de un recurso de la API (para fetch, enlaces y descargas). */
+export function urlApi(ruta) {
+  return ruta.startsWith('/api') ? API_BASE + ruta : ruta
+}
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -29,7 +39,7 @@ export async function apiFetch(url, options = {}) {
   }
   let res
   try {
-    res = await fetch(url, opts)
+    res = await fetch(urlApi(url), opts)
   } catch {
     throw new ApiError(0, 'No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.')
   }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../../api.js'
+import { api, urlApi } from '../../api.js'
 import { ErrorBox, Spinner } from '../../components/Spinner.jsx'
 import Tabla from '../../components/Tabla.jsx'
 
@@ -90,7 +90,7 @@ export default function AdminSolicitudes() {
             {DOCUMENTO[s.documentoEstado]}
             {s.documentoId && <small>{s.documentoEnOdoo ? 'En Odoo' : 'Pendiente de llegar a Odoo'}</small>}
             <span className="acciones-fila">
-              {s.documentoId && <a className="btn btn-mini btn-secundario" href={`/api/solicitudes-alta/${s.id}/documento`} target="_blank" rel="noreferrer">Ver</a>}
+              {s.documentoId && <a className="btn btn-mini btn-secundario" href={urlApi(`/api/solicitudes-alta/${s.id}/documento`)} target="_blank" rel="noreferrer">Ver</a>}
               {!decidida && (
                 <label className="btn btn-mini btn-secundario">
                   {s.documentoId ? 'Sustituir' : 'Adjuntar'}

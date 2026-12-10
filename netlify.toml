@@ -1,0 +1,27 @@
+# Despliegue del frontend (React + Vite) en Netlify. Guía: docs/despliegue-netlify-ec2.md
+[build]
+  base = "frontend"
+  # Tras compilar se genera dist/_redirects con el proxy /api -> backend en EC2
+  # (variable VETSTOCK_API_ORIGEN en Netlify, por ejemplo https://3-120-45-67.sslip.io)
+  command = "npm run build && node scripts/netlify-redirects.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Aplicación de una sola página: cualquier ruta (/portal, /pedidos/27...) carga index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# El service worker y el manifiesto no se guardan en caché: así cada versión nueva llega enseguida
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"

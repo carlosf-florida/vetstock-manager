@@ -12,6 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,6 +93,42 @@ class OdooSincronizacionIntegracionTest extends IntegracionBase {
             p = pedidos.findById(pedidoId).orElseThrow();
         }
         return p;
+    }
+
+    /** Cabecera que manda HttpURLConnection en Android; la app no envía Origin ni cookies de navegador. */
+    private static final String AGENTE_ANDROID = "Dalvik/2.1.0 (Linux; U; Android 14; Pixel 7 Build/UQ1A)";
+
+    @Test
+    void unPedidoPagadoFirmadoDesdeLaAppAndroidSeSincronizaConOdoo() throws Exception {
+        // La clínica crea el pedido y lo paga (web)
+        var aux = auxSanRoque();
+        long id = crearPedido(aux, 1, 2);
+        patchJson(aux, "/api/pedidos/" + id + "/enviar-firma", null).andExpect(status().isOk());
+        JsonNode pago = json(postJson(aux, "/api/pagos/" + id + "/iniciar", "{}").andExpect(status().isCreated()));
+        notificarPago(pago.get("referencia").asText(), pago.get("importe").asText(), "EUR", "CONFIRMADO").andExpect(status().isOk());
+        assertNotNull(esperarEnvio(id), "el pago confirmado debe llegar a Odoo");
+        envios.clear();
+
+        // El veterinario entra y firma como lo hace la app Android: login por formulario y firma en JSON
+        MockHttpSession movil = (MockHttpSession) mvc.perform(post("/api/auth/login")
+                        .header("User-Agent", AGENTE_ANDROID)
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", "dr.garcia").param("password", "vet123"))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+        mvc.perform(patch("/api/pedidos/" + id + "/firmar").session(movil)
+                        .header("User-Agent", AGENTE_ANDROID)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(firmaDibujo()))
+                .andExpect(status().isOk());
+
+        // Mismo flujo que en la web: queda listo para preparar y la firma se envía a Odoo tras el commit
+        assertTrue(json(getJson(aux, "/api/pedidos/" + id)).get("estado").asText().equals("LISTO_PREPARAR"));
+        String hilo = esperarEnvio(id);
+        assertNotNull(hilo, "la firma hecha desde la app no llegó a Odoo");
+        assertTrue(hilo.startsWith("odoo-"), hilo);
+        Pedido p = esperar(id, x -> !x.isOdooSincronizacionPendiente());
+        assertFalse(p.isOdooSincronizacionPendiente());
     }
 
     @Test

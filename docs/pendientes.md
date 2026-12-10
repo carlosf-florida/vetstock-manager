@@ -16,9 +16,8 @@ Actualizado el 10 de diciembre de 2026. Entrega: finales de febrero de 2027.
 | Media | Definir la regla para productos cuya unidad pesa más de 25 kg (ahora solo se avisa) |
 | Media | Sustituir los pesos ficticios de la demo por pesos reales de los productos |
 | Media | Confirmar los códigos de las salidas Valencia y Alicante (solo Regional = 14 está confirmado) y la salida habitual del resto de clínicas |
-| Baja | Captura de Odoo con las columnas Bultos y Salida (en esta revisión se comprobó leyendo la página) |
 | Baja | Paginación en el servidor si crecen mucho los pedidos (ahora la tabla pagina en el cliente) |
-| Baja | Actualizar `backend/README.md` y `docs/guia-del-proyecto.md` si se cambian más reglas |
+| Baja | Mantener al día `backend/README.md` y `docs/guia-del-proyecto.md` si se cambian más reglas (revisados el 10 de diciembre de 2026) |
 
 ## Decisiones que conviene confirmar
 

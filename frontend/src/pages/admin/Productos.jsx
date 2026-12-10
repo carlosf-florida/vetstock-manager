@@ -6,7 +6,7 @@ import { dinero, kg } from '../../format.js'
 import Tabla from '../../components/Tabla.jsx'
 import { ErrorBox, Spinner } from '../../components/Spinner.jsx'
 import { BadgeActivo, BadgeStockBajo } from '../../components/Badges.jsx'
-import FotoProducto from '../../components/catalogo/FotoProducto.jsx'
+import FotoProducto, { imagenProducto } from '../../components/catalogo/FotoProducto.jsx'
 
 const FORMULARIO_VACIO = {
   codigo: '', nombre: '', descripcion: '', categoria: '', precio: '', pesoUnitarioKg: '', stockInicial: '0', stockMinimo: '0',
@@ -149,6 +149,14 @@ export default function AdminProductos() {
 
       <div className="tarjeta formulario-producto">
         <h2>{editando ? `Editar producto #${editando.id}` : 'Nuevo producto'}</h2>
+        <div className="carrito-producto formulario-producto-foto">
+          <FotoProducto codigo={actual.codigo.trim()} className="foto-producto-mini" />
+          <small className="texto-suave">
+            {imagenProducto(actual.codigo.trim())
+              ? 'Imagen del catálogo para este código.'
+              : 'Sin imagen para este código: en el catálogo se verá un icono. Las imágenes están en frontend/public/images/productos/<código>.svg.'}
+          </small>
+        </div>
         <form onSubmit={enviar} noValidate>
           <div className="campo-trio">
             <label className="campo">

@@ -129,7 +129,7 @@ El pago usa un adaptador de DEMOSTRACIÓN (no cobra). En este prototipo:
 2. La "pantalla del banco" está simulada en el propio frontend (`/pago-simulado/:referencia`).
 3. El resultado llega por `POST /api/pagos/notificacion` (el webhook que en producción llamaría el proveedor), autenticado con una **firma HMAC-SHA256** del cuerpo (cabecera `X-Firma-Notificacion`) y procesado con bloqueo del pago.
 4. La notificación **valida importe y moneda** y es **idempotente**: si llega dos veces, la segunda no tiene efecto.
-5. Solo se puede iniciar el pago de un pedido FIRMADO. Una notificación `CONFIRMADO` lo pasa a `LISTO_PREPARAR` y solicita exportar a Odoo después del commit. El backend nunca se fía de la pantalla del navegador.
+5. Se puede pagar antes o después de la firma (pedido `PENDIENTE_FIRMA` o `FIRMADO`). Una notificación `CONFIRMADO` registra el pago y lo pasa a `LISTO_PREPARAR` solo si ya tiene la firma válida del veterinario asignado; en los dos casos solicita enviarlo a Odoo después del commit. El backend nunca se fía de la pantalla del navegador.
 
 **No es una integración bancaria real**: no hay credenciales de Redsys ni tarjeta. Es el esqueleto correcto para conectar un proveedor de pago real más adelante, y el código lo documenta así.
 

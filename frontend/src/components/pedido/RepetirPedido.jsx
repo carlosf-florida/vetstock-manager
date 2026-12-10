@@ -6,6 +6,7 @@ import { abrirCarrito, anadirAlCarrito } from '../../carrito.js'
 import { Modal } from '../ui/Superpuesto.jsx'
 import { ErrorBox, Spinner } from '../Spinner.jsx'
 import { useNotificaciones } from '../Notificaciones.jsx'
+import FotoProducto from '../catalogo/FotoProducto.jsx'
 
 /**
  * Repetir un pedido: el servidor propone las mismas líneas ajustadas al stock de hoy
@@ -73,7 +74,12 @@ export default function RepetirPedido({ pedidoId }) {
               <tbody>
                 {propuesta.lineas.map((l) => (
                   <tr key={l.productoId} className={l.motivo ? 'fila-aviso' : undefined}>
-                    <td>{l.nombre}{l.motivo && <small className="error-campo">{l.motivo}</small>}</td>
+                    <td>
+                      <div className="carrito-producto">
+                        <FotoProducto codigo={l.codigo} className="foto-producto-mini" />
+                        <div>{l.nombre}{l.motivo && <small className="error-campo">{l.motivo}</small>}</div>
+                      </div>
+                    </td>
                     <td className="num">{l.cantidadOriginal}</td>
                     <td className="num"><strong>{l.cantidadPropuesta}</strong></td>
                     <td className="num">{dinero(l.precio)}</td>

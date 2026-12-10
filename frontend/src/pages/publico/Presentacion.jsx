@@ -159,7 +159,8 @@ export default function Presentacion() {
         <section className="pub-hero">
           <div className="pub-ancho pub-hero-rejilla">
             <div className="pub-hero-texto">
-              <h1>El pedido de la clínica no sale del almacén hasta que el veterinario lo firma y está pagado.</h1>
+              <p className="pub-eslogan">Tu almacén veterinario, a un clic.</p>
+              <h1>Los pedidos de tu clínica veterinaria, sin papeleo y con la firma del veterinario.</h1>
               <p className="pub-entrada">
                 VetStock Manager une a clínicas, veterinarios y distribuidora en un mismo recorrido: catálogo con stock real,
                 firma del veterinario responsable, pago confirmado y preparación por bultos y rutas de salida.

@@ -22,9 +22,10 @@
 .pub-menu-boton:hover { background: var(--lienzo); }
 
 /* Hero: texto a la izquierda, el pedido de ejemplo a la derecha */
-.pub-hero { padding: 2.6rem 0 2rem; background: linear-gradient(180deg, #f5f8fa 0%, #fff 100%); border-bottom: 1px solid var(--linea-suave); }
+.pub-hero { padding: 2.6rem 0 2rem; background: linear-gradient(160deg, #f7fafc 0%, #eef4f8 60%, #e4f0ea 100%); border-bottom: 1px solid var(--linea-suave); }
 .pub-hero-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.2rem; align-items: center; }
 .pub-hero h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; color: var(--tinta-900); margin: 0 0 1rem; max-width: 17em; }
+.pub-eslogan { font-size: 1.05rem; font-weight: 700; color: var(--verde); margin: 0 0 0.6rem; }
 .pub-entrada { font-size: 1.08rem; color: var(--texto-suave); max-width: 38em; margin: 0 0 1.6rem; }
 .pub-acciones { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 0; }
 
@@ -219,7 +220,7 @@ button.pasos-boton:hover .pasos-texto { text-decoration: underline; }
   .pub-marca { flex: 0 0 auto; margin-right: 1rem; }
   .pub-nav { display: flex; flex: 1; }
   .pub-cabecera .pub-solo-ancho { display: inline-flex; }
-  .pub-hero { padding: 4.5rem 0 3rem; }
+  .pub-hero { padding: 4.5rem 0 3rem; background: #f5f8fa url("./assets/fondo-portada.svg") right center / cover no-repeat; }
   .pub-hero-rejilla { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3rem; }
   .pub-recorrido { grid-template-columns: repeat(5, 1fr); gap: 1.2rem; }
   .pub-recorrido li { padding-left: 0; padding-top: 3.4rem; }

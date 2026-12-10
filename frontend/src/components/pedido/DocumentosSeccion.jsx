@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { api, descargarArchivo } from '../../api.js'
 import { fecha } from '../../format.js'
 import { ErrorBox, SinDatos, Spinner } from '../Spinner.jsx'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Download } from 'lucide-react'
+import DocumentosGenerados from './DocumentosGenerados.jsx'
 
 const TIPOS_DOC = ['PEDIDO', 'FACTURA', 'ALBARAN']
 
 /**
- * Documentos del pedido: listado + descarga (todos los roles con permiso)
- * y subida de PDF (solo ADMIN, hasta 10 MB).
+ * Documentos del pedido: factura y hoja de pedido (generadas al quedar pagado y firmado),
+ * documentos adjuntos con su descarga y subida de PDF (solo ADMIN, hasta 10 MB).
  */
 export default function DocumentosSeccion({ pedidoId, puedeSubir = false, contrato = null }) {
   const [documentos, setDocumentos] = useState(null)
@@ -82,10 +83,15 @@ export default function DocumentosSeccion({ pedidoId, puedeSubir = false, contra
       <ErrorBox mensaje={error} onReintentar={cargar} />
       {ok && <div className="caja-ok"><CircleCheck size={18} aria-hidden="true" /> {ok}</div>}
 
+      <DocumentosGenerados
+        pedidoId={pedidoId}
+        vacio={<p className="texto-suave">La factura y la hoja de pedido aparecerán aquí cuando el pedido esté pagado y firmado.</p>}
+      />
+
       {cargando ? (
         <Spinner texto="Cargando documentos…" />
       ) : !documentos || documentos.length === 0 ? (
-        <SinDatos mensaje="Este pedido no tiene documentos todavía." />
+        puedeSubir ? <SinDatos mensaje="No hay documentos adjuntos." /> : null
       ) : (
         <div className="tabla-scroll">
           <table className="tabla">
@@ -100,7 +106,7 @@ export default function DocumentosSeccion({ pedidoId, puedeSubir = false, contra
                   <td>{fecha(d.fecha || d.fechaSubida)}</td>
                   <td>
                     <button type="button" className="btn btn-mini btn-secundario" onClick={() => descargar(d)}>
-                      ⬇️ Descargar
+                      <Download size={15} aria-hidden="true" /> Descargar
                     </button>
                   </td>
                 </tr>

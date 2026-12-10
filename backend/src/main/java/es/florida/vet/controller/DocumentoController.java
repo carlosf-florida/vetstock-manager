@@ -1,5 +1,6 @@
 package es.florida.vet.controller;
 
+import es.florida.vet.dto.DocumentoGeneradoResponse;
 import es.florida.vet.dto.DocumentoResponse;
 import es.florida.vet.entity.Documento;
 import es.florida.vet.service.DocumentoService;
@@ -42,6 +43,23 @@ public class DocumentoController {
     @GetMapping("/pedidos/{pedidoId}/documentos")
     public List<DocumentoResponse> listar(@PathVariable Long pedidoId, Authentication auth) {
         return documentoService.listarDePedido(pedidoId, auth.getName(), AuthUtil.esAdmin(auth));
+    }
+
+    /** Factura y hoja de pedido (vacía hasta que el pedido está pagado y firmado). */
+    @GetMapping("/pedidos/{pedidoId}/documentos-generados")
+    public List<DocumentoGeneradoResponse> generados(@PathVariable Long pedidoId, Authentication auth) {
+        return documentoService.generadosDePedido(pedidoId, auth.getName(), AuthUtil.esAdmin(auth));
+    }
+
+    /** tipo: factura o pedido. El PDF se genera en el servidor con los importes del pedido. */
+    @GetMapping("/pedidos/{pedidoId}/documentos-generados/{tipo}")
+    public ResponseEntity<byte[]> descargarGenerado(@PathVariable Long pedidoId, @PathVariable String tipo,
+                                                    Authentication auth) {
+        DocumentoService.PdfGenerado pdf = documentoService.generar(pedidoId, tipo, auth.getName(), AuthUtil.esAdmin(auth));
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + pdf.nombreArchivo() + "\"")
+                .body(pdf.contenido());
     }
 
     @GetMapping("/documentos/{id}/descargar")

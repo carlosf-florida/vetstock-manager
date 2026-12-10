@@ -1,5 +1,6 @@
 package es.florida.vet.service;
 
+import es.florida.vet.dto.DocumentoGeneradoResponse;
 import es.florida.vet.dto.DocumentoResponse;
 import es.florida.vet.entity.Documento;
 import es.florida.vet.entity.Pedido;
@@ -18,9 +19,9 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Documentos adjuntos (PDF hasta 10 MB). El contenido se guarda en la base
- * de datos y SOLO se sirve a usuarios autorizados: nunca hay enlaces públicos.
- * Un "documento de factura" aquí es de demostración, no una factura fiscal válida.
+ * Documentos del pedido. Los adjuntos (PDF hasta 10 MB) se guardan en la base de datos;
+ * la factura y la hoja de pedido se generan al descargarlas. Solo se sirven a usuarios
+ * autorizados: nunca hay enlaces públicos.
  */
 @Service
 public class DocumentoService {
@@ -30,13 +31,55 @@ public class DocumentoService {
     private final DocumentoRepository documentoRepository;
     private final PedidoRepository pedidoRepository;
     private final SesionService sesionService;
+    private final DocumentoPedidoPdfService pdfService;
 
     public DocumentoService(DocumentoRepository documentoRepository,
                             PedidoRepository pedidoRepository,
-                            SesionService sesionService) {
+                            SesionService sesionService,
+                            DocumentoPedidoPdfService pdfService) {
         this.documentoRepository = documentoRepository;
         this.pedidoRepository = pedidoRepository;
         this.sesionService = sesionService;
+        this.pdfService = pdfService;
+    }
+
+    /** PDF generado: nombre del archivo y contenido. */
+    public record PdfGenerado(String nombreArchivo, byte[] contenido) {
+    }
+
+    /** Factura y hoja de pedido disponibles (lista vacía hasta que el pedido está pagado y firmado). */
+    @Transactional(readOnly = true)
+    public List<DocumentoGeneradoResponse> generadosDePedido(Long pedidoId, String username, boolean esAdmin) {
+        Pedido pedido = buscarPedido(pedidoId);
+        comprobarAcceso(pedido, username, esAdmin);
+        if (!DocumentoPedidoPdfService.disponibles(pedido)) {
+            return List.of();
+        }
+        String ruta = "/api/pedidos/" + pedido.getId() + "/documentos-generados/";
+        return List.of(
+                new DocumentoGeneradoResponse("FACTURA", "Factura " + DocumentoPedidoPdfService.numeroFactura(pedido),
+                        DocumentoPedidoPdfService.nombreFactura(pedido), ruta + "factura"),
+                new DocumentoGeneradoResponse("PEDIDO", "Hoja de pedido #" + pedido.getId(),
+                        DocumentoPedidoPdfService.nombreHojaPedido(pedido), ruta + "pedido"));
+    }
+
+    @Transactional(readOnly = true)
+    public PdfGenerado generar(Long pedidoId, String tipo, String username, boolean esAdmin) {
+        Pedido pedido = buscarPedido(pedidoId);
+        comprobarAcceso(pedido, username, esAdmin);
+        if (!DocumentoPedidoPdfService.disponibles(pedido)) {
+            throw new ReglaNegocioException("Los documentos se generan cuando el pedido está pagado y firmado");
+        }
+        return switch (tipo) {
+            case "factura" -> new PdfGenerado(DocumentoPedidoPdfService.nombreFactura(pedido), pdfService.factura(pedido));
+            case "pedido" -> new PdfGenerado(DocumentoPedidoPdfService.nombreHojaPedido(pedido), pdfService.hojaPedido(pedido));
+            default -> throw new RecursoNoEncontradoException("El documento no existe");
+        };
+    }
+
+    private Pedido buscarPedido(Long pedidoId) {
+        return pedidoRepository.findById(pedidoId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("El pedido no existe"));
     }
 
     @Transactional

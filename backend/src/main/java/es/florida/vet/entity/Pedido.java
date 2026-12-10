@@ -69,7 +69,7 @@ public class Pedido {
     @Column(length = 255)
     private String observaciones;
 
-    // Tasa configurada para el prototipo; se conserva al crear el pedido.
+    // Tasa configurada; se conserva al crear el pedido.
     @Column(name = "iva_porcentaje", nullable = false, precision = 5, scale = 2)
     private BigDecimal ivaPorcentaje = new BigDecimal("4.00");
 

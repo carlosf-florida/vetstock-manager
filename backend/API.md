@@ -115,6 +115,7 @@ El pago confirmado, la firma posterior y las transiciones de logística solicita
 - Productos: `pesoUnitarioKg` opcional (> 0, máx. 3 decimales). `stockInicial` solo es obligatorio al crear.
 - ADMIN: `POST /api/pedidos/{id}/documentos`, multipart PDF ≤10 MB con `archivo` y `tipo` PEDIDO/FACTURA/ALBARAN.
 - ADMIN o su clínica: `GET /api/pedidos/{id}/documentos`, `GET /api/documentos/{id}/descargar`.
+- ADMIN o su clínica: `GET /api/pedidos/{id}/documentos-generados` devuelve la factura y la hoja de pedido (lista vacía hasta que el pedido está pagado y con firma válida); `GET /api/pedidos/{id}/documentos-generados/factura` y `.../pedido` descargan el PDF, generado en el servidor con los importes del pedido (400 si aún no está pagado y firmado). Sin datos de logística interna. Emisor de la factura: variables `EMPRESA_NOMBRE`, `EMPRESA_NIF`, `EMPRESA_DIRECCION`, `EMPRESA_EMAIL`.
 - ADMIN: `GET /api/informes/productos-top?limite=10`, `/pedidos-por-mes`, `/stock-bajo`, `/pendientes`, `/tiempos`, `/destinos`.
 - Sesión: `GET /api/dashboard`, datos según rol.
 - ADMIN: `GET /api/dashboard/kpis`: `porFirmar`, `pagadosPendientesFirma`, `pendientesPago`, `listosPreparar` (mismo criterio que la lista de pedidos), `enPreparacion`, `preparados`, `expedidos30Dias`, `stockCritico` (productos activos con disponible ≤ mínimo), `reservasPorCaducar` (las que vencen en menos de 24 h, con `caducaEl`), `volumenPorSalida` y `volumenPorClinica` (`{nombre,pedidos,importe}` sin borradores ni cancelados) y `horasCaducidadReserva`.

@@ -54,6 +54,8 @@ public class Clinica {
         this.email = email;
         this.solicitudReferencia = referencia;
     }
+    public String getIdentificadorFiscal() { return identificadorFiscal; }
+    public String getEmail() { return email; }
     public String getSolicitudReferencia() { return solicitudReferencia; }
     public String getDireccion() { return direccion; }
     public void setDireccion(String direccion) { this.direccion = direccion; }

@@ -96,7 +96,7 @@ export default function CicloPedido({ pedido, puedeFirmar, puedePagar, procesand
     pendientes.push({
       clave: 'pago', Icono: CreditCard,
       texto: 'Falta el pago. Se puede pagar antes o después de la firma.',
-      accion: puedePagar && { texto: 'Pagar (entorno de pruebas)', fn: onPagar, primaria: !puedeFirmar },
+      accion: puedePagar && { texto: 'Pagar pedido', fn: onPagar, primaria: !puedeFirmar },
     })
   }
 

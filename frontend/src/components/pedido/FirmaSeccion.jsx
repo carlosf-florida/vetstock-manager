@@ -205,7 +205,7 @@ export default function FirmaSeccion({ pedido, onFirmado, onRechazado }) {
     <div className="tarjeta firma-panel">
       <h3>Firmar el pedido</h3>
       <div className="caja-aviso" role="note">
-        La firma registrada aquí no tiene validez legal certificada: es un prototipo académico de firma electrónica simple.
+        Firma electrónica simple: se guarda con tu usuario, la fecha y una copia del contenido del pedido, que ya no se podrá modificar.
       </div>
 
       <h4>1. Revisa lo que vas a autorizar</h4>

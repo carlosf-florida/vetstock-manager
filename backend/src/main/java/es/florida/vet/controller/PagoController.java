@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Pagos con el proveedor de DEMOSTRACIÓN (simulado).
+ * Pagos del pedido con el adaptador de pasarela de pruebas.
  *
  * - /iniciar: usuario con sesión (ADMIN o su clínica); solo pedidos firmados.
  * - /simulado/{referencia}: con sesión; simula la página del banco (NO es una

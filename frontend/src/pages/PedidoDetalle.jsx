@@ -7,6 +7,7 @@ import { BadgeEstadoPedido } from '../components/Badges.jsx'
 import LineasPedido from '../components/pedido/LineasPedido.jsx'
 import CronologiaFechas from '../components/pedido/CronologiaFechas.jsx'
 import DocumentosSeccion from '../components/pedido/DocumentosSeccion.jsx'
+import DocumentosGenerados from '../components/pedido/DocumentosGenerados.jsx'
 import PagoSeccion from '../components/pedido/PagoSeccion.jsx'
 import FirmaSeccion from '../components/pedido/FirmaSeccion.jsx'
 import ImportesPedido from '../components/pedido/ImportesPedido.jsx'
@@ -173,6 +174,13 @@ export default function PedidoDetalle() {
 
           <h2>Cronología</h2>
           <CronologiaFechas pedido={pedido} />
+
+          {pedido.fechaPago && pedido.fechaFirma && estado !== 'CANCELADO' && (
+            <>
+              <h2>Documentos</h2>
+              <DocumentosGenerados pedidoId={pedido.id} />
+            </>
+          )}
 
           {/* Un pedido pagado no se cancela desde la aplicación; el veterinario asignado sí puede rechazarlo */}
           {['BORRADOR', 'PENDIENTE_FIRMA', 'FIRMADO', 'LISTO_PREPARAR'].includes(estado) && !pedido.fechaPago && (

@@ -65,7 +65,7 @@ export default function AdminInformes() {
   return (
     <section>
       <h1>Informes</h1>
-      <p className="texto-suave">Los seis informes del sistema, calculados con los datos reales del prototipo.</p>
+      <p className="texto-suave">Los seis informes del sistema, calculados con los datos actuales.</p>
       <div className="acciones-fila">
         <button type="button" className="btn btn-secundario" onClick={cargar} disabled={cargando}><RefreshCw size={16} aria-hidden="true" /> Recalcular informes</button>
       </div>

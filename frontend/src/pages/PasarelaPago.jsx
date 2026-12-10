@@ -66,7 +66,7 @@ export default function PasarelaPago() {
     <div className="pasarela-fondo">
       <div className="pasarela-tarjeta">
         <div className="pasarela-aviso" role="note">
-          Pasarela de pago <strong>SIMULADA</strong> · entorno de pruebas, no se realiza ningún cobro real
+          Entorno de pruebas
         </div>
 
         <h1 className="titulo-con-icono"><CreditCard aria-hidden="true" /> Pasarela de pago</h1>
@@ -85,7 +85,7 @@ export default function PasarelaPago() {
           <div className="caja-ok">
             <CircleCheck size={18} aria-hidden="true" />
             <div className="caja-error-texto">
-              Pago CONFIRMADO por la notificación del proveedor (simulado). Si el veterinario asignado ya lo ha firmado,
+              Pago confirmado. Si el veterinario asignado ya lo ha firmado,
               el pedido pasa a «Listo para preparar»; si no, queda pagado a la espera de su firma.
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function PasarelaPago() {
           <div className="caja-error">
             <TriangleAlert size={18} aria-hidden="true" />
             <div className="caja-error-texto">
-              El pago ha FALLADO (simulado). No se ha cobrado nada. Puedes reintentarlo: se creará un intento nuevo con otra referencia.
+              El pago no se ha completado y no se ha cobrado nada. Puedes reintentarlo: se creará un intento nuevo con otra referencia.
             </div>
           </div>
         )}
@@ -104,7 +104,7 @@ export default function PasarelaPago() {
               <div className="tarjeta-chip">▮▮▮</div>
               <div className="tarjeta-numero">•••• •••• •••• 0000</div>
               <div className="tarjeta-pie">
-                <span>TARJETA DE DEMOSTRACIÓN</span>
+                <span>TARJETA DE PRUEBA</span>
                 <span>00/00</span>
               </div>
             </div>
@@ -140,7 +140,7 @@ export default function PasarelaPago() {
             </button>
           )}
         </div>
-        {procesando && <p className="texto-suave">Contactando con la pasarela simulada…</p>}
+        {procesando && <p className="texto-suave">Procesando el pago…</p>}
       </div>
     </div>
   )

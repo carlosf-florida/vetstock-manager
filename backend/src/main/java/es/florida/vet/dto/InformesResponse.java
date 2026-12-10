@@ -3,7 +3,7 @@ package es.florida.vet.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** DTOs de los informes (datos reales del prototipo; sirven también para preparar Power BI). */
+/** DTOs de los informes (datos reales; sirven también para preparar Power BI). */
 public class InformesResponse {
     private InformesResponse() {
     }

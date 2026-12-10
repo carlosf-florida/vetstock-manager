@@ -50,7 +50,6 @@ export default function Login() {
           <li><strong>Paga</strong> antes o después de la firma; la confirmación es automática.</li>
           <li><strong>Sigue</strong> la preparación y el envío desde «Mis pedidos».</li>
         </ul>
-        <p className="login-aviso">Proyecto académico: datos ficticios y pasarela de pago de demostración, sin cobros reales.</p>
       </section>
       <form className="login-tarjeta" onSubmit={enviar} noValidate>
         <h1 className="login-titulo"><span className="marca-sello" aria-hidden="true"><PawPrint size={17} strokeWidth={2.4} /></span> VetStock Manager</h1>

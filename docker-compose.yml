@@ -86,6 +86,10 @@ services:
       ODOO_USUARIO: admin
       ODOO_CLAVE: admin
       PAGOS_SECRETO_WEBHOOK: ${PAGOS_SECRETO_WEBHOOK:-secreto-demo-no-usar-en-produccion}
+      EMPRESA_NOMBRE: ${EMPRESA_NOMBRE:-VetStock Manager}
+      EMPRESA_NIF: ${EMPRESA_NIF:-}
+      EMPRESA_DIRECCION: ${EMPRESA_DIRECCION:-}
+      EMPRESA_EMAIL: ${EMPRESA_EMAIL:-}
     ports:
       - "8080:8080"
 

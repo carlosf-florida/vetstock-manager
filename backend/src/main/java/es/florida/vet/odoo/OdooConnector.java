@@ -10,7 +10,7 @@ import java.util.List;
  * implementaciones:
  *
  *  - OdooJsonRpcConnector: real, contra un servidor Odoo (JSON-RPC).
- *  - OdooSimuladoConnector: para el prototipo sin servidor Odoo.
+ *  - OdooSimuladoConnector: sin servidor Odoo (desarrollo y pruebas).
  *
  * El resto de la aplicación (servicios, controladores) solo conoce esta
  * interfaz, igual que con el adaptador de pagos.

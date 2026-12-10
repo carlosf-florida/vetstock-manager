@@ -182,7 +182,7 @@ export default function Layout() {
             <Outlet />
           </main>
           <footer className="pie">
-            VetStock Manager, proyecto académico de 2.º DAM. La pasarela de pago es simulada y no hace cobros reales.
+            © {new Date().getFullYear()} VetStock Manager
           </footer>
         </div>
       </div>

@@ -99,7 +99,7 @@ export default function PagoSeccion({ pedido, puedePagar }) {
       {puedePagar && pago?.estado !== 'CONFIRMADO' && (
         <div className="acciones-fila">
           <button type="button" className="btn btn-primario" onClick={iniciarPago} disabled={iniciando || cargando}>
-            {iniciando ? 'Abriendo pasarela…' : pagoEnCurso ? 'Continuar pago pendiente' : 'Pagar (entorno de pruebas)'}
+            {iniciando ? 'Abriendo pasarela…' : pagoEnCurso ? 'Continuar pago pendiente' : 'Pagar pedido'}
           </button>
         </div>
       )}
@@ -110,8 +110,7 @@ export default function PagoSeccion({ pedido, puedePagar }) {
         <p className="texto-suave">Puedes pagar ya: el pedido no se preparará hasta que el veterinario asignado lo firme.</p>
       )}
       <p className="texto-suave">
-        Pasarela de <strong>demostración</strong>: no se realiza ningún cobro real. El pedido solo se marca como pagado
-        cuando el backend recibe y verifica la notificación firmada del proveedor.
+        El pedido se marca como pagado cuando el proveedor de pago confirma el cobro.
       </p>
       {pago?.estado === 'FALLADO' && (
         <p className="texto-suave">El último intento de pago falló. Puedes reintentarlo: se generará una referencia nueva.</p>

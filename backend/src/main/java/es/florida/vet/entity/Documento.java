@@ -18,9 +18,9 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * Documento PDF adjunto a un pedido (pedido, factura o albarán).
- * Son documentos de DEMOSTRACIÓN: una "factura" aquí no es una
- * factura fiscal válida. El contenido se guarda en la base de datos
+ * Documento PDF que administración adjunta a un pedido (pedido, factura o albarán).
+ * La factura y la hoja de pedido automáticas no se guardan aquí: las genera
+ * DocumentoPedidoPdfService al descargarlas. El contenido se guarda en la base de datos
  * y solo se sirve a usuarios autorizados (nunca enlaces públicos).
  */
 @Entity

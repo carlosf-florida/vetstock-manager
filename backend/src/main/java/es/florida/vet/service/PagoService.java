@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Pagos con un ADAPTADOR DE DEMOSTRACIÓN (entorno de pruebas).
+ * Pagos con un adaptador de pasarela de pruebas.
  *
  * IMPORTANTE: este proveedor NO es una integración bancaria real y no mueve
  * dinero. Imita el funcionamiento de pasarelas como Redsys:

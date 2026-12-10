@@ -23,8 +23,8 @@ import java.time.LocalDateTime;
  * asignado y la copia coincide con el contenido actual (ver AutorizacionPedido). La imagen viene de un dibujo
  * (canvas) o de un archivo PNG/JPG subido.
  *
- * Esta firma es de demostración académica: NO es una firma electrónica
- * certificada ni tiene validez legal específica.
+ * Es una firma electrónica simple: no es una firma electrónica cualificada
+ * (no usa certificado digital).
  */
 @Entity
 @Table(name = "firmas")
